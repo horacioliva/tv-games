@@ -43,6 +43,7 @@ button:hover,button:focus{outline:none;border-color:var(--oro);box-shadow:0 0 0 
 #barra .hueco{flex:1}
 #barra .chico{font-size:1rem;padding:0.5rem 0.9rem}
 #turnoTxt{color:var(--tinta-suave);font-size:1.05rem}
+#showTxt{color:var(--oro);font-family:var(--display);font-weight:600;font-size:1.15rem}
 #panel{position:absolute;right:1.2rem;top:100%;margin-top:0.5rem;z-index:10;display:flex;flex-direction:column;gap:0.6rem;min-width:22rem;max-width:calc(100vw - 2.4rem);padding:1rem;background:var(--carta);border:1px solid var(--trazo);border-radius:1.6rem;box-shadow:0 1.2rem 3rem rgba(0,0,0,.55)}
 #panel > button{text-align:left;font-size:1.1rem;padding:0.7rem 1.2rem;background:var(--pino)}
 #panel .rotulo{font-family:var(--mono);text-transform:uppercase;font-size:0.8rem;letter-spacing:0.04em;color:var(--tinta-suave);font-weight:400;margin-top:0.3rem}
@@ -51,8 +52,10 @@ button:hover,button:focus{outline:none;border-color:var(--oro);box-shadow:0 0 0 
 <header id="barra">
   <div class="equipo" data-e="0"><span class="nombre">🦌 Renos</span><button data-act="menos" data-e="0">−</button><span class="puntos" id="p0">0</span><button data-act="mas" data-e="0">+</button></div>
   <div class="equipo" data-e="1"><span class="nombre">🧝 Duendes</span><button data-act="menos" data-e="1">−</button><span class="puntos" id="p1">0</span><button data-act="mas" data-e="1">+</button></div>
+  <span id="showTxt"></span>
   <span id="turnoTxt"></span>
   <span class="hueco"></span>
+  <button class="chico" data-act="s-sig" id="btnSig" hidden>Siguiente ronda</button>
   <button class="chico" data-act="inicio" id="btnInicio" hidden>Volver al menú</button>
   <button class="chico" data-act="opciones" id="btnOpc" aria-expanded="false" aria-controls="panel">Opciones</button>
   <div id="panel" hidden></div>
@@ -73,6 +76,8 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:1.2rem 1.6re
 .juego .tag{font-size:0.75rem;color:var(--tinta-suave);font-weight:500}
 .juego .tag::before{content:"";display:inline-block;width:0.55em;height:0.55em;border-radius:50%;background:var(--verde);margin-right:0.45em;vertical-align:0.05em}
 .juego.extra .tag::before{background:#a1a1a5}
+.juego.destacado{border-color:var(--oro)}
+.juego.destacado .tit{color:var(--oro)}
 .juego.externa .tag::before{background:var(--rojo)}
 a.juego{color:inherit;text-decoration:none;border:0.14rem solid transparent}
 a.juego:hover,a.juego:focus{outline:none;border-color:var(--oro);box-shadow:0 0 0 0.25rem rgba(255,209,102,.45)}
@@ -394,6 +399,9 @@ if (PACKS['en-US']) LANGS['en-US'] = PACKS['en-US'];
   G.refran = ['Completá el refrán', 'Aparece la mitad de un refrán o un dicho bien nuestro. Hay que terminarlo.'];
   G.distinto = ['Encontrá al distinto', 'Una grilla llena del mismo dibujo con uno apenas diferente. El primero que lo ve, gana.'];
   G.orden = ['Ordenalo', 'Cuatro cosas para poner en orden. El equipo discute y decide.'];
+  G.show = ['Modo show', 'El juego arma la noche: seis rondas elegidas al azar, una atrás de la otra, y al final el ganador.'];
+  G.bomba = ['La bomba', 'Sale una consigna y la bomba tiene un reloj escondido. Respondan para pasarla: al que le explota, pierde.'];
+  G.apuesta = ['La apuesta', 'Ven solo la categoría y apuestan de 1 a 5 puntos. Si aciertan los ganan; si no, los pierden.'];
   G.estatuas = ['Estatuas', 'Cuando suena la música, todos bailan. Cuando se corta, quietos con la pose que sale.'];
   var X = AR.ui;
   X.numNota = 'Cada equipo dice un número. Gana el que queda más cerca.'; X.verResp = 'Mostrar la respuesta'; X.cerca = 'Más cerca: {t}';
@@ -403,6 +411,11 @@ if (PACKS['en-US']) LANGS['en-US'] = PACKS['en-US'];
   X.distNota = 'Uno es distinto. El primero que lo encuentra va y lo señala en la tele.'; X.sigDist = 'Otra grilla'; X.losDemas = 'Los demás'; X.elDistinto = 'El distinto';
   X.memoNota = 'Den vuelta dos cartas por turno. Si son iguales, suman un punto y siguen.'; X.memoFin = '¡Tablero completo!'; X.memoOtra = 'Otro tablero';
   X.estNota = 'Cuando suena la música, todos bailan. Cuando se corta, quietos con la pose que sale. El que se mueve, pierde.';
+  X.showTag = '6 rondas, unos 20 minutos'; X.showRonda = 'Ronda {i} de {n}'; X.showJugar = 'Empezar la ronda'; X.showSig = 'Siguiente ronda'; X.showSalir = 'Salir del show';
+  X.showFin = '¡Terminó el show!'; X.showGano = 'Ganaron: {t}'; X.showEmpate = 'Empate en {n}';
+  X.bombaNota = 'De a uno y sin repetir. Cada respuesta válida pasa la bomba al otro equipo. Si tardan o repiten, se la quedan.'; X.bombaStart = 'Encender la mecha'; X.bombaPasa = 'Respondieron: pasa la bomba';
+  X.bombaTiene = 'La tienen: {t}'; X.bombaExplota = '¡Explotó! Les explotó a: {t}'; X.sigBomba = 'Otra bomba';
+  X.apNota = 'Solo ven la categoría. ¿Cuántos puntos se juegan?'; X.apJuegan = 'Se juegan {n}'; X.apGana = '¡Correcto! +{n}: {t}'; X.apPierde = 'No era. −{n}: {t}';
   X.estStart = 'Empezar'; X.estStop = 'Parar'; X.bailar = '¡A bailar!'; X.estatua = '¡Estatua!';
   AR.numero = [['¿Cuántas teclas tiene un piano?','88'],['¿Cuántos huesos tiene un adulto?','206'],['¿Cuántos minutos tiene un día?','1.440'],['¿Cuántas patas suman tres arañas y un pato?','26'],['¿Cuántas casillas tiene un tablero de ajedrez?','64'],['¿En qué año llegó el hombre a la Luna?','1969'],['¿Cuántos segundos tiene una hora?','3.600'],['¿Cuántos metros mide la Torre Eiffel?','330'],['¿Cuántas letras tiene el abecedario español?','27'],['¿Cuántas semanas tiene un año?','52'],['¿Cuántos kilómetros se corren en una maratón?','42'],['¿Cuánto suman todos los puntos de un dado?','21'],['¿Cuántos dedos suman, entre manos y pies, cinco personas?','100'],['¿Cuántos jugadores hay en la cancha cuando empieza un partido de fútbol?','22'],['¿Cuántos dientes tiene un adulto, contando las muelas de juicio?','32'],['¿Cuántos días tiene un año bisiesto?','366'],['¿Cuántos lados suman un hexágono y un octógono?','14'],['¿En qué año se hundió el Titanic?','1912'],
     ['¿Cuántos metros mide el Obelisco?','67,5'],['¿En qué año fue la Revolución de Mayo?','1810'],['¿Cuántos metros de altura tiene el Aconcagua?','6.961'],['¿Cuántos goles hizo Messi en el Mundial de Qatar?','7'],['¿Cuántas cartas se usan para jugar al truco?','40'],['¿En qué año se declaró la Independencia?','1816'],['¿Cuántos kilómetros tiene, más o menos, la Ruta 40?','5.200'],['¿A cuántos puntos se juega un truco largo?','30'],['¿En qué año nació Maradona?','1960'],['¿Cuántas provincias tiene Argentina?','23']];
@@ -474,7 +487,7 @@ if (PACKS['en-US']) LANGS['en-US'] = PACKS['en-US'];
 var ORDEN = ['es-AR', 'es-ES', 'pt-BR', 'en-US'].filter(function (k) { return !!LANGS[k]; });
 
 /* id, emoji, suma puntos */
-var JUEGOS = [['mimica','🙈',1],['tararea','🎵',1],['tabu','🤐',1],['imagen','🔍',1],['caja','📦',1],['pelis','🎬',1],['trivia','🧠',1],['vf','⚖️',1],['cats','⏱️',1],['numero','🎯',1],['memo','🃏',1],['refran','💬',1],['distinto','🧐',1],['orden','🔢',1],['estatuas','🗿',0],['quien','👉',0],['prefer','🤔',0]];
+var JUEGOS = [['show','📺',1],['mimica','🙈',1],['tararea','🎵',1],['tabu','🤐',1],['imagen','🔍',1],['caja','📦',1],['pelis','🎬',1],['trivia','🧠',1],['vf','⚖️',1],['cats','⏱️',1],['bomba','💣',1],['apuesta','🎰',1],['numero','🎯',1],['memo','🃏',1],['refran','💬',1],['distinto','🧐',1],['orden','🔢',1],['estatuas','🗿',0],['quien','👉',0],['prefer','🤔',0]];
 var SEGUNDOS = {mimica:60, tararea:60, tabu:60, cats:30};
 var MEMO = ['🎅','🎄','🎁','⛄','🦌','🔔','⭐','🕯️','🍪','🎈','🐶','🐱','🦁','🐸','🐧','🍕','🍦','⚽','🚀','🌈','🧉','🥟','🏆','🥐'];
 /* [dibujo, cómo se llama, el parecido, cómo se llama] para poder explicar la diferencia al final */
@@ -505,17 +518,22 @@ function usados(k){ return S.u[k] || (S.u[k] = []); }
 var $ = function(id){ return document.getElementById(id); };
 var escena = $('juego'), inicio = $('inicio');
 var reloj = null, espera = null, pantalla = 'inicio', L = {}, confirmar = 0;
+var SHOW = null, finShow = false; /* partida armada en curso: {lista, i, jugadas} */
+var JUGADAS = {mimica:2, tararea:2, tabu:2, cats:2, memo:1, bomba:3}; /* cuántas jugadas dura una ronda del show; el resto, 4 */
 
 function parar(){ if(reloj){ clearInterval(reloj); reloj=null; } if(espera){ clearTimeout(espera); espera=null; } }
 function marcador(){
   $('p0').textContent = S.p[0]; $('p1').textContent = S.p[1];
-  var usaTurno = ['mimica','tararea','tabu','cats','trivia','vf','memo','refran','orden'].indexOf(pantalla) >= 0;
+  var usaTurno = ['mimica','tararea','tabu','cats','trivia','vf','memo','refran','orden','bomba','apuesta'].indexOf(pantalla) >= 0;
   var es = document.querySelectorAll('.equipo');
   for(var i=0;i<es.length;i++){
     es[i].className = 'equipo' + (usaTurno && i===S.turno ? ' turno' : '');
     es[i].querySelector('.nombre').textContent = EQ[i].e + ' ' + equipo(i);
   }
   $('turnoTxt').textContent = usaTurno ? t('juega', {t: equipo(S.turno)}) : '';
+  $('showTxt').textContent = SHOW ? t('showRonda', {i: SHOW.i + 1, n: SHOW.lista.length}) + (pantalla !== 'show' && U.g[SHOW.lista[SHOW.i]] ? ' · ' + U.g[SHOW.lista[SHOW.i]][0] : '') : '';
+  $('btnSig').hidden = !SHOW || pantalla === 'show'; if(SHOW){ $('btnSig').textContent = U.showSig; }
+  $('btnInicio').textContent = SHOW ? U.showSalir : U.menu;
   guardar();
 }
 function sumar(e,n){ S.p[e] = Math.max(0, S.p[e]+n); marcador(); }
@@ -600,7 +618,7 @@ function mostrar(html){
   ajustar();
   var b = escena.querySelector('[data-foco]'); if(b) foco(b);
 }
-function volver(){ return '<button class="grande b-suave" data-act="inicio">'+U.menu+'</button>'; }
+function volver(){ return SHOW ? '' : '<button class="grande b-suave" data-act="inicio">'+U.menu+'</button>'; } /* en el show no se ofrece salir a mitad de ronda */
 
 /* ---------- menú ---------- */
 function pintarInicio(){
@@ -611,8 +629,8 @@ function pintarInicio(){
   for(i=0;i<JUEGOS.length;i++){
     j = JUEGOS[i];
     if(!U.g[j[0]]) continue; /* juegos que todavía no están en este idioma */
-    h += '<button class="juego'+(j[2]?'':' extra')+'" data-act="ir" data-j="'+j[0]+'"><span class="emo">'+j[1]+'</span><span class="txt"><span class="tit">'+U.g[j[0]][0]+'</span>'+
-         '<span class="desc">'+U.g[j[0]][1]+'</span><span class="tag">'+(j[2]?U.tagSi:U.tagNo)+'</span></span></button>';
+    h += '<button class="juego'+(j[2]?'':' extra')+(j[0]==='show'?' destacado':'')+'" data-act="ir" data-j="'+j[0]+'"><span class="emo">'+j[1]+'</span><span class="txt"><span class="tit">'+U.g[j[0]][0]+'</span>'+
+         '<span class="desc">'+U.g[j[0]][1]+'</span><span class="tag">'+(j[0]==='show'?U.showTag:(j[2]?U.tagSi:U.tagNo))+'</span></span></button>';
   }
   h += '<a class="juego externa" href="https://en-una-nota-six.vercel.app/" target="_blank" rel="noopener"><span class="emo">🎧</span><span class="txt"><span class="tit">En una nota</span>'+
        '<span class="desc">'+U.notaDesc+'</span><span class="tag">'+U.tagExt+'</span></span></a>';
@@ -632,6 +650,11 @@ function idioma(l){
   pintarInicio(); marcador(); ajustar();
 }
 function ir(p){
+  if(p === 'show' && !SHOW){ showArmar(); }
+  if(SHOW && p === SHOW.lista[SHOW.i]){
+    SHOW.jugadas++;
+    if(SHOW.jugadas > (JUGADAS[p] || 4)){ showSiguiente(); return; }
+  }
   parar(); pantalla = p;
   var enInicio = p==='inicio';
   inicio.hidden = !enInicio; escena.hidden = enInicio; $('btnInicio').hidden = enInicio;
@@ -640,6 +663,9 @@ function ir(p){
   if(p==='imagen') imagenNueva();
   if(p==='pelis') pelisNueva();
   if(p==='caja') cajaNueva();
+  if(p==='show') showRonda();
+  if(p==='bomba') bombaNueva();
+  if(p==='apuesta') apuestaNueva();
   if(p==='numero') numeroNueva();
   if(p==='memo') memoNueva();
   if(p==='refran') refranNueva();
@@ -891,6 +917,82 @@ function estatuasBoton(){
   L.on = true; $('eBtn').textContent = U.estStop; estatuasFase(true);
 }
 
+/* ---------- Modo show: seis rondas al azar, encadenadas ---------- */
+function showArmar(){
+  var pool = [], i;
+  for(i=0;i<JUEGOS.length;i++){ if(JUEGOS[i][2] && JUEGOS[i][0] !== 'show' && U.g[JUEGOS[i][0]]) pool.push(JUEGOS[i][0]); }
+  SHOW = {lista: mezclar(pool).slice(0, 6), i: 0, jugadas: 0};
+}
+function emojiDe(id){ for(var i=0;i<JUEGOS.length;i++){ if(JUEGOS[i][0] === id) return JUEGOS[i][1]; } return ''; }
+function showRonda(){
+  var id = SHOW.lista[SHOW.i];
+  mostrar('<p class="nota">'+t('showRonda',{i:SHOW.i+1, n:SHOW.lista.length})+'</p><div class="emoG">'+emojiDe(id)+'</div><h2>'+U.g[id][0]+'</h2><p class="nota">'+U.g[id][1]+'</p>'+
+    '<div class="fila"><button class="grande b-oro" data-act="s-jugar" data-foco>'+U.showJugar+'</button></div>');
+}
+function showSiguiente(){
+  if(!SHOW) return;
+  SHOW.i++; SHOW.jugadas = 0;
+  if(SHOW.i >= SHOW.lista.length){ SHOW = null; finShow = true; ir('ganador'); finShow = false; return; }
+  ir('show');
+}
+
+/* ---------- La bomba: se pasa respondiendo; al que le explota, el otro suma 2 ---------- */
+function bombaNueva(){
+  L = {cons: D.cats[sacar(D.cats.length, usados('bomba'))], on:false, listo:false}; guardar();
+  mostrar('<div class="emoG" id="bEmo">💣</div><div class="palabra">'+L.cons+'</div><p class="nota" id="bNota">'+U.bombaNota+'</p><div class="vale" id="bVale">'+t('bombaTiene',{t:equipo(S.turno)})+'</div>'+
+    '<div class="fila" id="bBot"><button class="grande b-oro" data-act="b-start" data-foco>'+U.bombaStart+'</button></div>');
+}
+function bombaEmpezar(){
+  if(L.on) return; L.on = true; L.t = 18 + Math.floor(Math.random()*28); /* entre 18 y 45 segundos, sin mostrarlo */
+  $('bNota').hidden = true;
+  $('bBot').innerHTML = '<button class="grande b-verde" data-act="b-pasa">'+U.bombaPasa+'</button>';
+  ajustar(); foco($('bBot').firstChild);
+  reloj = setInterval(function(){
+    L.t--; bip(L.t < 6 ? 880 : 440, 0.06);
+    if(L.t <= 0){ parar(); bombaExplota(); }
+  }, 1000);
+}
+function bombaPasa(){
+  if(!L.on || L.listo) return;
+  pasarTurno(); bip(660,0.1);
+  $('bVale').textContent = t('bombaTiene',{t:equipo(S.turno)});
+}
+function bombaExplota(){
+  if(L.listo) return; L.listo = true;
+  var pierde = S.turno, gana = 1 - S.turno;
+  bip(110,0.9);
+  $('bEmo').textContent = '💥';
+  sumar(gana, 2);
+  $('bVale').textContent = t('bombaExplota',{t:equipo(pierde)}) + ' ' + t('punto',{t:equipo(gana), n:2});
+  $('bBot').innerHTML = '<button class="grande b-oro" data-act="ir" data-j="bomba">'+U.sigBomba+'</button>'+volver();
+  ajustar(); foco($('bBot').firstChild);
+}
+
+/* ---------- La apuesta: se ve solo la categoría y se juegan de 1 a 5 puntos ---------- */
+function apuestaNueva(){
+  var ks = Object.keys(D.trivia), k = ks[Math.floor(Math.random()*ks.length)], h = '', n;
+  L = {k:k, hecho:false}; guardar();
+  for(n=1;n<=5;n++){ h += '<button class="grande '+(n===1?'b-oro':'b-suave')+'" data-act="ap-bet" data-n="'+n+'"'+(n===1?' data-foco':'')+'>'+n+'</button>'; }
+  mostrar('<p class="nota">'+EQ[S.turno].e+' '+t('responde',{t:equipo(S.turno)})+'</p><h2>'+D.trivia[k].t+'</h2><p class="nota">'+U.apNota+'</p><div class="fila">'+h+'</div>');
+}
+function apuestaPregunta(n){
+  var k = L.k, q = D.trivia[k].q[sacar(D.trivia[k].q.length, usados('t-'+k))], ops = mezclar(q.slice(1)), h, i;
+  L = {bien:q[1], n:n, hecho:false};
+  h = '<p class="nota">'+D.trivia[k].t+' · '+t('apJuegan',{n:n})+'</p><div class="preg">'+q[0]+'</div><div class="ops">';
+  for(i=0;i<ops.length;i++){ h += '<button data-act="ap-resp"'+(i===0?' data-foco':'')+'>'+ops[i]+'</button>'; }
+  mostrar(h+'</div><div class="fila" id="tSig"></div>');
+}
+function apuestaResp(btn){
+  if(L.hecho) return; L.hecho = true;
+  var ok = btn.textContent === L.bien, bs = escena.querySelectorAll('.ops button'), e = S.turno, i;
+  for(i=0;i<bs.length;i++){ if(bs[i].textContent===L.bien) bs[i].className='bien'; }
+  if(ok){ sumar(e, L.n); bip(880,0.25); } else { btn.className='mal'; sumar(e, -L.n); bip(200,0.4); }
+  pasarTurno();
+  $('tSig').innerHTML = '<span class="vale">'+t(ok?'apGana':'apPierde',{n:L.n, t:equipo(e)})+'</span>'+
+    '<button class="grande b-oro" data-act="ir" data-j="apuesta">'+t('sigue',{t:equipo(S.turno)})+'</button>';
+  ajustar(); foco($('tSig').lastChild);
+}
+
 /* ---------- Películas en emojis ---------- */
 function pelisNueva(){
   L = {i: sacar(PELIS.length, usados('pelis')), listo:false}; guardar();
@@ -993,9 +1095,9 @@ function pintarQR(){
   }
 }
 function ganador(){
-  var a = S.p[0], b = S.p[1], h;
-  if(a===b){ h = '<div class="copa">🤝</div><h2>'+t('empate',{n:a})+'</h2><p class="nota">'+U.empateNota+'</p>'; }
-  else { var g = a>b?0:1; h = '<div class="copa">🏆</div><h2>'+EQ[g].e+' '+t('gana',{t:equipo(g)})+'</h2><div class="palabra">'+t('a',{a:Math.max(a,b), b:Math.min(a,b)})+'</div>'; bip(660,0.2); }
+  var a = S.p[0], b = S.p[1], h, fin = finShow, pre = fin ? '<p class="nota">'+U.showFin+'</p>' : '';
+  if(a===b){ h = pre+'<div class="copa">🤝</div><h2>'+(fin ? t('showEmpate',{n:a}) : t('empate',{n:a}))+'</h2>'+(fin ? '' : '<p class="nota">'+U.empateNota+'</p>'); }
+  else { var g = a>b?0:1; h = pre+'<div class="copa">🏆</div><h2>'+EQ[g].e+' '+t(fin?'showGano':'gana',{t:equipo(g)})+'</h2><div class="palabra">'+t('a',{a:Math.max(a,b), b:Math.min(a,b)})+'</div>'; bip(660,0.2); }
   mostrar('<div class="podio"><div class="res">'+h+'</div><div class="qr"><div id="qrBox"></div><p class="nota">'+U.qrNota+'</p></div></div>'+
     '<div class="fila"><button class="grande b-oro" data-act="inicio" data-foco>'+U.seguir+'</button></div>');
   pintarQR(); ajustar();
@@ -1010,7 +1112,13 @@ document.addEventListener('click', function(ev){
   if(a!=='reiniciar' && a!=='mas' && a!=='menos') panel(false);
   if(a!=='reiniciar' && confirmar){ confirmar = 0; if($('btnReiniciar')) $('btnReiniciar').textContent = U.nueva; }
   if(a==='ir') ir(b.getAttribute('data-j'));
-  else if(a==='inicio') ir('inicio');
+  else if(a==='inicio'){ SHOW = null; ir('inicio'); }
+  else if(a==='s-jugar'){ SHOW.jugadas = 0; ir(SHOW.lista[SHOW.i]); }
+  else if(a==='s-sig') showSiguiente();
+  else if(a==='b-start') bombaEmpezar();
+  else if(a==='b-pasa') bombaPasa();
+  else if(a==='ap-bet') apuestaPregunta(+b.getAttribute('data-n'));
+  else if(a==='ap-resp') apuestaResp(b);
   else if(a==='ganador') ir('ganador');
   else if(a==='idioma') idioma(b.getAttribute('data-l'));
   else if(a==='mas') sumar(e,1);
