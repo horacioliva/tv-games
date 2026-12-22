@@ -4,27 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nochebuena en juego</title>
-<meta name="claude:search" content="Juegos familiares de Navidad para jugar en la tele con un solo control. Disponible en español (Argentina y España), portugués de Brasil e inglés de Estados Unidos. Dos equipos, Renos y Duendes, compiten en mímica al revés, canciones tarareadas, palabras prohibidas, imagen misteriosa, la caja, películas en emojis, trivia, verdadero o falso, categorías contrarreloj, memotest, refranes y más, con marcador siempre visible. Party game en español para toda la familia, de fondo oscuro con degradé rosa a violeta y botones tipo píldora. Incluye un enlace al juego musical En una nota.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Inter:opsz,wght@14..32,400..600&family=IBM+Plex+Mono&display=swap">
+<meta name="claude:search" content="Juegos familiares de Navidad para jugar en la tele con un solo control. Disponible en español (Argentina y España), portugués de Brasil e inglés de Estados Unidos. Dos equipos, Renos y Duendes, compiten en mímica al revés, canciones tarareadas, palabras prohibidas, imagen misteriosa, la caja, películas en emojis, trivia, verdadero o falso, categorías contrarreloj, memotest, refranes y más, con marcador siempre visible. Party game en español para toda la familia, con un tema de noche de fuegos artificiales: azul noche, dorado y rojo. Incluye un enlace al juego musical En una nota.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;500;600;700&display=swap">
 <style>
-/* Plan: superficie oscura con un resplandor violeta arriba y una grilla de puntos.
+/* Plan: "Noche de fuegos". Cielo azul noche con un resplandor dorado arriba y puntos como estrellas.
    Barra de marcador fija arriba, un escenario abajo que ocupa toda la tele. Botones píldora enormes para el puntero
-   del control; el degradé de marca solo en títulos y palabras clave. */
+   del control; el dorado marca lo principal y cada equipo tiene su color de bengala. */
 :root{
-  --noche:#14151f; /* grey-90 */ --pino:#24252e; /* surface-core-contrast-soft */ --pino-claro:#43444c; /* grey-80 */
-  --papel:#ffffff; --tinta-suave:rgba(255,255,255,.75); /* text-core-contrast-secondary */
-  --rojo:#d681b5; /* brand-pink-on-dark: Renos */ --verde:#a58bef; /* brand-violet-on-dark: Duendes */ --oro:#ffffff; /* surface-action-contrast */
-  --trazo:rgba(255,255,255,.2); --grad:linear-gradient(90deg,#d681b5 0%,#a58bef 100%);
-  --display:"Roobert","DM Sans","Segoe UI",Arial,sans-serif; --texto:"Inter","Segoe UI",Arial,sans-serif; --mono:"IBM Plex Mono",Menlo,monospace;
+  --noche:#0e1b3a; --pino:#17285a; --pino-claro:#2c3f78; --carta:#07102a;
+  --papel:#eef2ff; --tinta-suave:rgba(238,242,255,.76);
+  --rojo:#ff7b6b; /* Renos */ --verde:#7fe0b0; /* Duendes */ --oro:#ffd166; /* acción principal y títulos */
+  --trazo:rgba(238,242,255,.2); --grad:linear-gradient(90deg,#ffd166 0%,#ff9f6b 100%);
+  --display:"Fredoka","Trebuchet MS",Verdana,sans-serif; --texto:"Nunito","Segoe UI",Arial,sans-serif; --mono:"Nunito","Segoe UI",Arial,sans-serif;
   color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0}
 html{height:100%;font-size:13px;font-size:clamp(13px,0.75vw + 0.9vh,34px)}
-body{height:100%;background:radial-gradient(80% 90% at 50% 0%,rgba(129,90,240,.28) 0%,rgba(20,21,31,0) 60%),radial-gradient(rgba(255,255,255,.09) 1px,transparent 1.6px) 0 0/1.5rem 1.5rem,var(--noche);color:var(--papel);font-family:var(--texto);font-weight:500;display:flex;flex-direction:column;overflow:auto}
-h1,h2,.display{font-family:var(--display);font-weight:600;line-height:1.05;letter-spacing:-0.02em}
+body{height:100%;background:radial-gradient(80% 90% at 50% 0%,rgba(255,209,102,.16) 0%,rgba(14,27,58,0) 60%),radial-gradient(rgba(255,255,255,.16) 1px,transparent 1.6px) 0 0/2.3rem 2.3rem,var(--noche);color:var(--papel);font-family:var(--texto);font-weight:500;display:flex;flex-direction:column;overflow:auto}
+h1,h2,.display{font-family:var(--display);font-weight:600;line-height:1.05;letter-spacing:0}
 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding-bottom:0.1em}
 button{font:inherit;color:inherit;cursor:pointer;border:0.14rem solid transparent;border-radius:999px;font-weight:600;background:var(--pino-claro);padding:0.7rem 1.3rem}
-button:hover,button:focus{outline:none;border-color:var(--oro);box-shadow:0 0 0 0.25rem rgba(165,139,239,.5)}
+button:hover,button:focus{outline:none;border-color:var(--oro);box-shadow:0 0 0 0.25rem rgba(255,209,102,.45)}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -32,7 +32,7 @@ button:hover,button:focus{outline:none;border-color:var(--oro);box-shadow:0 0 0 
 <body>
 
 <style>
-#barra{position:relative;display:flex;align-items:center;gap:1rem;padding:0.6rem 1.2rem;background:rgba(8,8,13,.6);border-bottom:1px solid var(--trazo);flex:none}
+#barra{position:relative;display:flex;align-items:center;gap:1rem;padding:0.6rem 1.2rem;background:rgba(7,16,42,.75);border-bottom:1px solid var(--trazo);flex:none}
 .equipo{display:flex;align-items:center;gap:0.6rem;padding:0.3rem 0.5rem 0.3rem 1rem;border-radius:999px;border:0.18rem solid transparent;background:var(--pino)}
 .equipo.turno{border-color:var(--oro)}
 .equipo .nombre{font-family:var(--display);font-weight:600;font-size:1.5rem}
@@ -42,7 +42,7 @@ button:hover,button:focus{outline:none;border-color:var(--oro);box-shadow:0 0 0 
 #barra .hueco{flex:1}
 #barra .chico{font-size:1rem;padding:0.5rem 0.9rem}
 #turnoTxt{color:var(--tinta-suave);font-size:1.05rem}
-#panel{position:absolute;right:1.2rem;top:100%;margin-top:0.5rem;z-index:10;display:flex;flex-direction:column;gap:0.6rem;min-width:22rem;max-width:calc(100vw - 2.4rem);padding:1rem;background:#08080d;border:1px solid var(--trazo);border-radius:1.6rem;box-shadow:0 1.2rem 3rem rgba(0,0,0,.55)}
+#panel{position:absolute;right:1.2rem;top:100%;margin-top:0.5rem;z-index:10;display:flex;flex-direction:column;gap:0.6rem;min-width:22rem;max-width:calc(100vw - 2.4rem);padding:1rem;background:var(--carta);border:1px solid var(--trazo);border-radius:1.6rem;box-shadow:0 1.2rem 3rem rgba(0,0,0,.55)}
 #panel > button{text-align:left;font-size:1.1rem;padding:0.7rem 1.2rem;background:var(--pino)}
 #panel .rotulo{font-family:var(--mono);text-transform:uppercase;font-size:0.8rem;letter-spacing:0.04em;color:var(--tinta-suave);font-weight:400;margin-top:0.3rem}
 #panel .aviso{color:var(--tinta-suave);font-size:0.9rem;font-weight:400}
@@ -64,17 +64,17 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:1.2rem 1.6re
 .sobre{font-family:var(--mono);text-transform:uppercase;font-size:0.9rem;letter-spacing:0.04em;color:var(--tinta-suave);font-weight:400}
 #inicio .bajada{color:var(--tinta-suave);font-size:1.15rem;max-width:60rem;font-weight:400}
 .juegos{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:0.8rem}
-.juego{display:flex;flex-direction:row;align-items:center;gap:1rem;text-align:left;padding:0.9rem 1.2rem;background:#08080d;border-radius:1.6rem}
+.juego{display:flex;flex-direction:row;align-items:center;gap:1rem;text-align:left;padding:0.9rem 1.2rem;background:var(--carta);border-radius:1.6rem}
 .juego .emo{font-size:2.8rem;line-height:1;flex:none}
 .juego .txt{display:flex;flex-direction:column;align-items:flex-start;gap:0.25rem;min-width:0}
-.juego .tit{font-family:var(--display);font-weight:600;letter-spacing:-0.02em;font-size:1.45rem;line-height:1.05}
+.juego .tit{font-family:var(--display);font-weight:600;font-size:1.45rem;line-height:1.05}
 .juego .desc{font-size:0.88rem;line-height:1.25;color:var(--tinta-suave);font-weight:400}
 .juego .tag{font-size:0.75rem;color:var(--tinta-suave);font-weight:500}
 .juego .tag::before{content:"";display:inline-block;width:0.55em;height:0.55em;border-radius:50%;background:var(--verde);margin-right:0.45em;vertical-align:0.05em}
 .juego.extra .tag::before{background:#a1a1a5}
 .juego.externa .tag::before{background:var(--rojo)}
 a.juego{color:inherit;text-decoration:none;border:0.14rem solid transparent}
-a.juego:hover,a.juego:focus{outline:none;border-color:var(--oro);box-shadow:0 0 0 0.25rem rgba(165,139,239,.5)}
+a.juego:hover,a.juego:focus{outline:none;border-color:var(--oro);box-shadow:0 0 0 0.25rem rgba(255,209,102,.45)}
 .cab{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
 .idiomas{display:flex;gap:0.5rem;flex-wrap:wrap}
 .idiomas button{font-size:0.9rem;padding:0.45rem 0.9rem;background:var(--pino);border-color:var(--trazo)}
@@ -94,28 +94,28 @@ a.juego:hover,a.juego:focus{outline:none;border-color:var(--oro);box-shadow:0 0 
 #juego h2{font-size:2.6rem}
 #juego .nota{color:var(--tinta-suave);font-size:1.25rem;max-width:46rem;font-weight:400}
 .grande{font-size:1.6rem;padding:1rem 2.2rem;font-family:var(--display);font-weight:600}
-.b-oro{background:var(--oro);color:var(--noche)} .b-rojo{background:#a32258} .b-verde{background:#5047e2} .b-suave{background:var(--pino);border-color:var(--trazo)}
+.b-oro{background:var(--oro);color:var(--noche)} .b-rojo{background:#c23b2e} .b-verde{background:#1f8a5c} .b-suave{background:var(--pino);border-color:var(--trazo)}
 .fila{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
 .emoG{font-size:18vh;line-height:1.1}
-.palabra{font-family:var(--display);font-weight:600;letter-spacing:-0.02em;font-size:5rem;line-height:1.05;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding-bottom:0.1em}
+.palabra{font-family:var(--display);font-weight:600;font-size:5rem;line-height:1.05;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding-bottom:0.1em}
 .reloj{width:70%;height:1.1rem;background:var(--pino);border-radius:1rem;overflow:hidden}
 .reloj i{display:block;height:100%;width:100%;background:var(--grad);transition:width 1s linear}
 .seg{font-family:var(--display);font-weight:600;font-size:2.4rem;font-variant-numeric:tabular-nums}
 canvas#lienzo{width:42vh;height:42vh;max-width:80vw;max-height:80vw;border-radius:1.5rem;border:0.3rem solid var(--pino-claro);background:var(--papel)}
 .vale{font-size:1.3rem;color:var(--papel)}
 .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;width:100%;max-width:72rem}
-.cats button{font-family:var(--display);font-weight:600;font-size:1.5rem;padding:1.2rem 1rem;background:#08080d;border-radius:1.6rem}
+.cats button{font-family:var(--display);font-weight:600;font-size:1.5rem;padding:1.2rem 1rem;background:var(--carta);border-radius:1.6rem}
 .cats button small{display:block;font-family:var(--texto);font-size:0.9rem;color:var(--tinta-suave);font-weight:400}
-.preg{font-family:var(--display);font-weight:600;letter-spacing:-0.02em;font-size:2.5rem;max-width:56rem;line-height:1.12}
+.preg{font-family:var(--display);font-weight:600;font-size:2.5rem;max-width:56rem;line-height:1.12}
 .ops{display:grid;grid-template-columns:1fr 1fr;gap:1rem;width:100%;max-width:60rem}
-.ops button{font-size:1.6rem;padding:1.2rem 1.6rem;background:#08080d;text-align:left;border-radius:1.6rem}
-.ops button.bien{background:#018e78;border-color:var(--papel)} .ops button.mal{background:#e14949}
-.frase{font-family:var(--display);font-weight:600;letter-spacing:-0.02em;font-size:3.6rem;line-height:1.12;max-width:54rem}
+.ops button{font-size:1.6rem;padding:1.2rem 1.6rem;background:var(--carta);text-align:left;border-radius:1.6rem}
+.ops button.bien{background:#1f8a5c;border-color:var(--papel)} .ops button.mal{background:#c23b2e}
+.frase{font-family:var(--display);font-weight:600;font-size:3.6rem;line-height:1.12;max-width:54rem}
 .frase em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .cuenta{font-family:var(--display);font-weight:600;font-size:16vh;line-height:1.1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .copa{font-size:16vh;line-height:1}
 .orden{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;width:100%;max-width:72rem}
-.orden div{display:flex;flex-direction:column;align-items:center;gap:0.5rem;background:#08080d;border:0.2rem solid transparent;border-radius:1.6rem;padding:1.2rem;font-family:var(--display);font-weight:600;font-size:1.7rem;line-height:1.1}
+.orden div{display:flex;flex-direction:column;align-items:center;gap:0.5rem;background:var(--carta);border:0.2rem solid transparent;border-radius:1.6rem;padding:1.2rem;font-family:var(--display);font-weight:600;font-size:1.7rem;line-height:1.1}
 .orden b{font-family:var(--mono);font-weight:400;font-size:1rem;color:var(--tinta-suave)}
 .orden.bien div{border-color:var(--verde)}
 .grilla{display:grid;grid-template-columns:repeat(8,auto);gap:0.3vh 1.4vh;font-size:8vh;line-height:1.2}
@@ -124,21 +124,21 @@ canvas#lienzo{width:42vh;height:42vh;max-width:80vw;max-height:80vw;border-radiu
 .grilla.fin span{opacity:0.22}
 .grilla.fin .hit{opacity:1;background:var(--papel);box-shadow:0 0 0 0.5vh var(--rojo)}
 .compara{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap}
-.compara div{display:flex;flex-direction:column;align-items:center;gap:0.2rem;background:#08080d;border:0.2rem solid transparent;border-radius:1.6rem;padding:0.8rem 1.6rem;font-size:1.5rem;max-width:26rem}
+.compara div{display:flex;flex-direction:column;align-items:center;gap:0.2rem;background:var(--carta);border:0.2rem solid transparent;border-radius:1.6rem;padding:0.8rem 1.6rem;font-size:1.5rem;max-width:26rem}
 .compara .dif{border-color:var(--rojo)}
 .compara span{font-size:14vh;line-height:1.1}
 .compara b{font-family:var(--mono);font-weight:400;text-transform:uppercase;font-size:0.85rem;letter-spacing:0.04em;color:var(--tinta-suave)}
 .memo{display:grid;grid-template-columns:repeat(5,auto);gap:1.4vh}
 .memo button{width:15vh;height:15vh;max-width:17vw;max-height:17vw;padding:0;font-size:8vh;line-height:1;border-radius:1.4rem;background:var(--pino);font-family:var(--display);color:var(--tinta-suave)}
-.memo button.abierta{background:#08080d}
-.memo button.ok{background:#08080d;opacity:0.35}
+.memo button.abierta{background:var(--carta)}
+.memo button.ok{background:var(--carta);opacity:0.35}
 .pistas{list-style:none;padding:0;display:flex;flex-direction:column;gap:0.5rem;width:100%;max-width:52rem;text-align:left}
-.pistas li{background:#08080d;border-radius:1.2rem;padding:0.6rem 1.2rem;font-size:1.5rem}
+.pistas li{background:var(--carta);border-radius:1.2rem;padding:0.6rem 1.2rem;font-size:1.5rem}
 .pistas b{font-family:var(--mono);font-weight:400;text-transform:uppercase;font-size:0.8rem;letter-spacing:0.04em;color:var(--tinta-suave);margin-right:1rem}
 .prohibidas{display:flex;gap:0.8rem;align-items:center;justify-content:center;flex-wrap:wrap;font-size:1.4rem;color:var(--tinta-suave)}
-.prohibidas b{background:#a32258;color:var(--papel);border-radius:999px;padding:0.2rem 1.1rem;font-weight:600}
+.prohibidas b{background:#c23b2e;color:var(--papel);border-radius:999px;padding:0.2rem 1.1rem;font-weight:600}
 .duelo{display:flex;align-items:stretch;gap:1.2rem;width:100%;max-width:62rem}
-.opc{flex:1;display:flex;align-items:center;justify-content:center;background:#08080d;border-radius:2rem;padding:1.6rem;font-family:var(--display);font-weight:600;letter-spacing:-0.02em;font-size:2.3rem;line-height:1.12;border:0.2rem solid var(--rojo)}
+.opc{flex:1;display:flex;align-items:center;justify-content:center;background:var(--carta);border-radius:2rem;padding:1.6rem;font-family:var(--display);font-weight:600;font-size:2.3rem;line-height:1.12;border:0.2rem solid var(--rojo)}
 .opc + .o + .opc{border-color:var(--verde)}
 .duelo .o{align-self:center;font-family:var(--mono);text-transform:uppercase;color:var(--tinta-suave)}
 @media (max-width:700px){.orden{grid-template-columns:1fr 1fr}.grilla{font-size:9vw}.cats,.ops{grid-template-columns:1fr}.palabra{font-size:3rem}.duelo{flex-direction:column}}
