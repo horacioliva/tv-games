@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="oro" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd166"/>
+      <stop offset="1" stop-color="#ff9f6b"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#0e1b3a"/>
+  <path d="M32 9l6.5 14.2 15.5 1.7-11.6 10.5 3.3 15.3L32 42.9l-13.7 7.8 3.3-15.3L10 24.9l15.5-1.7z" fill="url(#oro)"/>
+  <circle cx="51" cy="12" r="3.2" fill="#ff7b6b"/>
+  <circle cx="13" cy="53" r="2.4" fill="#7fe0b0"/>
+  <circle cx="53" cy="52" r="1.8" fill="#eef2ff"/>
+</svg>
