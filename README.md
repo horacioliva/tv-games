@@ -5,6 +5,7 @@ Juegos familiares para jugar en la tele con un solo control. Dos equipos (Renos 
 - `index.html`: la página completa, con el motor de los juegos y todo el contenido de la versión argentina.
 - `compartir.html`: la página que abre el celular al escanear el QR de la pantalla del ganador; arma la imagen del resultado para compartir.
 - `lib/qrcode.js`: generador de códigos QR (qrcode-generator 1.4.4, licencia MIT), copiado tal cual.
+- `analitica.js`: Google Analytics 4; el ID de medición se pega ahí. Vacío, no mide.
 - `siete.js`: el juego de cartas individual "Siete y me planto" (mazo, turnos y pantalla).
 - `lang/es-ES.js`, `lang/pt-BR.js`, `lang/en-US.js`: contenido de España, Brasil y Estados Unidos.
 

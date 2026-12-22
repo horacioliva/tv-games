@@ -200,6 +200,7 @@ canvas#lienzo{width:42vh;height:42vh;max-width:80vw;max-height:80vw;border-radiu
 <script src="lang/es-ES.js"></script>
 <script src="lang/pt-BR.js"></script>
 <script src="lang/en-US.js"></script>
+<script src="analitica.js"></script>
 <script>
 var EQ = [{e:'🦌',c:'b-rojo'},{e:'🧝',c:'b-verde'}];
 
@@ -736,6 +737,7 @@ function ir(p){
   }
   parar(); if(pantalla === 'siete' && p !== 'siete' && window.sieteCerrar) window.sieteCerrar();
   pantalla = p;
+  if(p !== 'inicio' && window.medir) window.medir('abrir_juego', {juego: p, idioma: S.lang});
   document.body.className = p === 'siete' ? 'sin-equipos' : '';
   var enInicio = p==='inicio';
   inicio.hidden = !enInicio; escena.hidden = enInicio; $('btnInicio').hidden = enInicio;
