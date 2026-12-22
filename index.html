@@ -541,14 +541,53 @@ function bip(f, d){
 }
 
 /* Achica la letra base hasta que la pantalla actual entre entera, sea cual sea la resolución del navegador. */
-function ajustar(){
-  var r = document.documentElement, m = document.querySelector('main'), c = pantalla==='inicio' ? inicio : escena;
-  r.style.fontSize = '';
-  if(window.innerWidth <= 700) return; /* en celular vertical se desplaza */
-  var f = parseFloat(getComputedStyle(r).fontSize), n = 0;
-  while(n++ < 80 && f > 8 && (m.scrollHeight > m.clientHeight + 1 || c.scrollHeight > c.clientHeight + 1 || r.scrollWidth > r.clientWidth + 1 || r.scrollHeight > r.clientHeight + 1)){
-    f -= 0.5; r.style.fontSize = f + 'px';
+function desborda(c){
+  var r = document.documentElement, m = document.querySelector('main');
+  if(m.scrollHeight > m.clientHeight + 1 || c.scrollHeight > c.clientHeight + 1 || r.scrollWidth > r.clientWidth + 1 || r.scrollHeight > r.clientHeight + 1) return true;
+  if(c !== inicio) return false;
+  var t = $('hJuegos').children, i; /* en el menú, además, el texto tiene que entrar en cada tarjeta */
+  for(i=0;i<t.length;i++) if(t[i].scrollHeight > t[i].clientHeight + 1 || t[i].scrollWidth > t[i].clientWidth + 1) return true;
+  return false;
+}
+var maxJuegos = 0;
+function filasMenu(){ /* tantas filas iguales como necesite el idioma con más juegos */
+  var g = $('hJuegos'), cols = getComputedStyle(g).gridTemplateColumns.split(' ').length || 1;
+  g.style.gridTemplateRows = 'repeat(' + Math.ceil(maxJuegos / cols) + ',minmax(0,1fr))';
+}
+function encoger(f, c){
+  var r = document.documentElement, n = 0;
+  r.style.fontSize = f + 'px'; if(c === inicio) filasMenu();
+  while(n++ < 80 && f > 8 && desborda(c)){
+    f -= 0.5; r.style.fontSize = f + 'px'; if(c === inicio) filasMenu();
   }
+  return f;
+}
+function ajustar(){
+  var r = document.documentElement, c = pantalla==='inicio' ? inicio : escena;
+  r.style.fontSize = '';
+  $('hTit').style.minHeight = $('hBaj').style.minHeight = $('hJuegos').style.gridTemplateRows = '';
+  if(window.innerWidth <= 700) return; /* en celular vertical se desplaza */
+  var f = parseFloat(getComputedStyle(r).fontSize);
+  if(pantalla!=='inicio'){ encoger(f, c); return; }
+  /* En el menú se mide con todos los idiomas y se usa la escala del que menos entra,
+     así las tarjetas tienen el mismo tamaño en cualquier idioma. */
+  var i, fMin = f, tit = 0, baj = 0;
+  maxJuegos = 0;
+  for(i=0;i<ORDEN.length;i++){ pintarCon(ORDEN[i]); maxJuegos = Math.max(maxJuegos, $('hJuegos').children.length); }
+  for(i=0;i<ORDEN.length;i++){ pintarCon(ORDEN[i]); fMin = Math.min(fMin, encoger(f, c)); }
+  r.style.fontSize = fMin + 'px'; filasMenu();
+  for(i=0;i<ORDEN.length;i++){ pintarCon(ORDEN[i]); tit = Math.max(tit, $('hTit').offsetHeight); baj = Math.max(baj, $('hBaj').offsetHeight); }
+  $('hTit').style.minHeight = tit + 'px'; $('hBaj').style.minHeight = baj + 'px';
+  /* con ese espacio reservado puede que alguno ya no entre: se vuelve a medir */
+  f = fMin;
+  for(i=0;i<ORDEN.length;i++){ pintarCon(ORDEN[i]); fMin = Math.min(fMin, encoger(f, c)); }
+  pintarCon(S.lang);
+  r.style.fontSize = fMin + 'px'; filasMenu();
+}
+function pintarCon(l){
+  var d = D, u = U;
+  D = LANGS[l]; U = D.ui; pintarInicio();
+  if(l !== S.lang){ D = d; U = u; } else { D = LANGS[S.lang]; U = D.ui; }
 }
 window.addEventListener('resize', function(){ ajustar(); });
 window.addEventListener('load', function(){ ajustar(); });
