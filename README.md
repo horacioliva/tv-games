@@ -1,0 +1,10 @@
+# Nochebuena en juego
+
+Juegos familiares para jugar en la tele con un solo control. Dos equipos (Renos y Duendes) y marcador siempre visible.
+
+- `index.html`: la página completa, con el motor de los juegos y todo el contenido de la versión argentina.
+- `lang/es-ES.js`, `lang/pt-BR.js`, `lang/en-US.js`: contenido de España, Brasil y Estados Unidos.
+
+No tiene dependencias ni paso de build. Para probarlo, serví la carpeta con cualquier servidor estático (por ejemplo `npx serve .`) y abrí `index.html`.
+
+Los seis juegos más nuevos (El número justo, Memotest, Completá el refrán, Encontrá al distinto, Ordenalo y Estatuas) existen solo en la versión argentina por ahora.

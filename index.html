@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nochebuena en juego</title>
+<meta name="claude:search" content="Juegos familiares de Navidad para jugar en la tele con un solo control. Disponible en español (Argentina y España), portugués de Brasil e inglés de Estados Unidos. Dos equipos, Renos y Duendes, compiten en mímica al revés, canciones tarareadas, palabras prohibidas, imagen misteriosa, la caja, películas en emojis, trivia, verdadero o falso, categorías contrarreloj, memotest, refranes y más, con marcador siempre visible. Party game en español para toda la familia, de fondo oscuro con degradé rosa a violeta y botones tipo píldora. Incluye un enlace al juego musical En una nota.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Inter:opsz,wght@14..32,400..600&family=IBM+Plex+Mono&display=swap">
+<style>
+/* Plan: superficie oscura con un resplandor violeta arriba y una grilla de puntos.
+   Barra de marcador fija arriba, un escenario abajo que ocupa toda la tele. Botones píldora enormes para el puntero
+   del control; el degradé de marca solo en títulos y palabras clave. */
+:root{
+  --noche:#14151f; /* grey-90 */ --pino:#24252e; /* surface-core-contrast-soft */ --pino-claro:#43444c; /* grey-80 */
+  --papel:#ffffff; --tinta-suave:rgba(255,255,255,.75); /* text-core-contrast-secondary */
+  --rojo:#d681b5; /* brand-pink-on-dark: Renos */ --verde:#a58bef; /* brand-violet-on-dark: Duendes */ --oro:#ffffff; /* surface-action-contrast */
+  --trazo:rgba(255,255,255,.2); --grad:linear-gradient(90deg,#d681b5 0%,#a58bef 100%);
+  --display:"Roobert","DM Sans","Segoe UI",Arial,sans-serif; --texto:"Inter","Segoe UI",Arial,sans-serif; --mono:"IBM Plex Mono",Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0}
+html{height:100%;font-size:13px;font-size:clamp(13px,0.75vw + 0.9vh,34px)}
+body{height:100%;background:radial-gradient(80% 90% at 50% 0%,rgba(129,90,240,.28) 0%,rgba(20,21,31,0) 60%),radial-gradient(rgba(255,255,255,.09) 1px,transparent 1.6px) 0 0/1.5rem 1.5rem,var(--noche);color:var(--papel);font-family:var(--texto);font-weight:500;display:flex;flex-direction:column;overflow:auto}
+h1,h2,.display{font-family:var(--display);font-weight:600;line-height:1.05;letter-spacing:-0.02em}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding-bottom:0.1em}
+button{font:inherit;color:inherit;cursor:pointer;border:0.14rem solid transparent;border-radius:999px;font-weight:600;background:var(--pino-claro);padding:0.7rem 1.3rem}
+button:hover,button:focus{outline:none;border-color:var(--oro);box-shadow:0 0 0 0.25rem rgba(165,139,239,.5)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#barra{position:relative;display:flex;align-items:center;gap:1rem;padding:0.6rem 1.2rem;background:rgba(8,8,13,.6);border-bottom:1px solid var(--trazo);flex:none}
+.equipo{display:flex;align-items:center;gap:0.6rem;padding:0.3rem 0.5rem 0.3rem 1rem;border-radius:999px;border:0.18rem solid transparent;background:var(--pino)}
+.equipo.turno{border-color:var(--oro)}
+.equipo .nombre{font-family:var(--display);font-weight:600;font-size:1.5rem}
+.equipo .puntos{font-family:var(--display);font-weight:600;font-size:2.4rem;min-width:2.6rem;text-align:center;font-variant-numeric:tabular-nums}
+.equipo[data-e="0"] .puntos{color:var(--rojo)} .equipo[data-e="1"] .puntos{color:var(--verde)}
+.equipo button{padding:0.1rem 0.7rem;font-size:1.3rem;background:rgba(255,255,255,.08)}
+#barra .hueco{flex:1}
+#barra .chico{font-size:1rem;padding:0.5rem 0.9rem}
+#turnoTxt{color:var(--tinta-suave);font-size:1.05rem}
+#panel{position:absolute;right:1.2rem;top:100%;margin-top:0.5rem;z-index:10;display:flex;flex-direction:column;gap:0.6rem;min-width:22rem;max-width:calc(100vw - 2.4rem);padding:1rem;background:#08080d;border:1px solid var(--trazo);border-radius:1.6rem;box-shadow:0 1.2rem 3rem rgba(0,0,0,.55)}
+#panel > button{text-align:left;font-size:1.1rem;padding:0.7rem 1.2rem;background:var(--pino)}
+#panel .rotulo{font-family:var(--mono);text-transform:uppercase;font-size:0.8rem;letter-spacing:0.04em;color:var(--tinta-suave);font-weight:400;margin-top:0.3rem}
+#panel .aviso{color:var(--tinta-suave);font-size:0.9rem;font-weight:400}
+</style>
+<header id="barra">
+  <div class="equipo" data-e="0"><span class="nombre">🦌 Renos</span><button data-act="menos" data-e="0">−</button><span class="puntos" id="p0">0</span><button data-act="mas" data-e="0">+</button></div>
+  <div class="equipo" data-e="1"><span class="nombre">🧝 Duendes</span><button data-act="menos" data-e="1">−</button><span class="puntos" id="p1">0</span><button data-act="mas" data-e="1">+</button></div>
+  <span id="turnoTxt"></span>
+  <span class="hueco"></span>
+  <button class="chico" data-act="inicio" id="btnInicio" hidden>Volver al menú</button>
+  <button class="chico" data-act="opciones" id="btnOpc" aria-expanded="false" aria-controls="panel">Opciones</button>
+  <div id="panel" hidden></div>
+</header>
+
+<style>
+main{flex:1;min-height:0;display:flex;flex-direction:column;padding:1.2rem 1.6rem 1.4rem}
+#inicio{flex:1;min-height:0;display:flex;flex-direction:column;gap:0.7rem}
+#inicio h1{font-size:2.6rem;align-self:flex-start}
+.sobre{font-family:var(--mono);text-transform:uppercase;font-size:0.9rem;letter-spacing:0.04em;color:var(--tinta-suave);font-weight:400}
+#inicio .bajada{color:var(--tinta-suave);font-size:1.15rem;max-width:60rem;font-weight:400}
+.juegos{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:0.8rem}
+.juego{display:flex;flex-direction:row;align-items:center;gap:1rem;text-align:left;padding:0.9rem 1.2rem;background:#08080d;border-radius:1.6rem}
+.juego .emo{font-size:2.8rem;line-height:1;flex:none}
+.juego .txt{display:flex;flex-direction:column;align-items:flex-start;gap:0.25rem;min-width:0}
+.juego .tit{font-family:var(--display);font-weight:600;letter-spacing:-0.02em;font-size:1.45rem;line-height:1.05}
+.juego .desc{font-size:0.88rem;line-height:1.25;color:var(--tinta-suave);font-weight:400}
+.juego .tag{font-size:0.75rem;color:var(--tinta-suave);font-weight:500}
+.juego .tag::before{content:"";display:inline-block;width:0.55em;height:0.55em;border-radius:50%;background:var(--verde);margin-right:0.45em;vertical-align:0.05em}
+.juego.extra .tag::before{background:#a1a1a5}
+.juego.externa .tag::before{background:var(--rojo)}
+a.juego{color:inherit;text-decoration:none;border:0.14rem solid transparent}
+a.juego:hover,a.juego:focus{outline:none;border-color:var(--oro);box-shadow:0 0 0 0.25rem rgba(165,139,239,.5)}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.idiomas{display:flex;gap:0.5rem;flex-wrap:wrap}
+.idiomas button{font-size:0.9rem;padding:0.45rem 0.9rem;background:var(--pino);border-color:var(--trazo)}
+.idiomas button.activo{background:var(--oro);color:var(--noche)}
+@media (max-width:700px){.juegos{grid-template-columns:1fr 1fr}#barra{flex-wrap:wrap}}
+</style>
+<main>
+<section id="inicio">
+  <div class="cab"><span class="sobre" id="hSobre">Juegos en equipo para la familia</span><span class="idiomas" id="hIdiomas"></span></div>
+  <h1 class="grad" id="hTit">Nochebuena en juego</h1>
+  <p class="bajada" id="hBaj">Dos equipos, un solo control. Repartan un niño en cada equipo y elijan un juego. Los puntos se suman solos y se pueden corregir arriba con + y −.</p>
+  <div class="juegos" id="hJuegos"></div>
+</section>
+
+<style>
+#juego{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;text-align:center}
+#juego h2{font-size:2.6rem}
+#juego .nota{color:var(--tinta-suave);font-size:1.25rem;max-width:46rem;font-weight:400}
+.grande{font-size:1.6rem;padding:1rem 2.2rem;font-family:var(--display);font-weight:600}
+.b-oro{background:var(--oro);color:var(--noche)} .b-rojo{background:#a32258} .b-verde{background:#5047e2} .b-suave{background:var(--pino);border-color:var(--trazo)}
+.fila{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+.emoG{font-size:18vh;line-height:1.1}
+.palabra{font-family:var(--display);font-weight:600;letter-spacing:-0.02em;font-size:5rem;line-height:1.05;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding-bottom:0.1em}
+.reloj{width:70%;height:1.1rem;background:var(--pino);border-radius:1rem;overflow:hidden}
+.reloj i{display:block;height:100%;width:100%;background:var(--grad);transition:width 1s linear}
+.seg{font-family:var(--display);font-weight:600;font-size:2.4rem;font-variant-numeric:tabular-nums}
+canvas#lienzo{width:42vh;height:42vh;max-width:80vw;max-height:80vw;border-radius:1.5rem;border:0.3rem solid var(--pino-claro);background:var(--papel)}
+.vale{font-size:1.3rem;color:var(--papel)}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;width:100%;max-width:72rem}
+.cats button{font-family:var(--display);font-weight:600;font-size:1.5rem;padding:1.2rem 1rem;background:#08080d;border-radius:1.6rem}
+.cats button small{display:block;font-family:var(--texto);font-size:0.9rem;color:var(--tinta-suave);font-weight:400}
+.preg{font-family:var(--display);font-weight:600;letter-spacing:-0.02em;font-size:2.5rem;max-width:56rem;line-height:1.12}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:1rem;width:100%;max-width:60rem}
+.ops button{font-size:1.6rem;padding:1.2rem 1.6rem;background:#08080d;text-align:left;border-radius:1.6rem}
+.ops button.bien{background:#018e78;border-color:var(--papel)} .ops button.mal{background:#e14949}
+.frase{font-family:var(--display);font-weight:600;letter-spacing:-0.02em;font-size:3.6rem;line-height:1.12;max-width:54rem}
+.frase em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.cuenta{font-family:var(--display);font-weight:600;font-size:16vh;line-height:1.1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.copa{font-size:16vh;line-height:1}
+.orden{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;width:100%;max-width:72rem}
+.orden div{display:flex;flex-direction:column;align-items:center;gap:0.5rem;background:#08080d;border:0.2rem solid transparent;border-radius:1.6rem;padding:1.2rem;font-family:var(--display);font-weight:600;font-size:1.7rem;line-height:1.1}
+.orden b{font-family:var(--mono);font-weight:400;font-size:1rem;color:var(--tinta-suave)}
+.orden.bien div{border-color:var(--verde)}
+.grilla{display:grid;grid-template-columns:repeat(8,auto);gap:0.3vh 1.4vh;font-size:8vh;line-height:1.2}
+.grilla span{border-radius:1rem;padding:0 0.4vh}
+.grilla.fin{font-size:5vh}
+.grilla.fin span{opacity:0.22}
+.grilla.fin .hit{opacity:1;background:var(--papel);box-shadow:0 0 0 0.5vh var(--rojo)}
+.compara{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap}
+.compara div{display:flex;flex-direction:column;align-items:center;gap:0.2rem;background:#08080d;border:0.2rem solid transparent;border-radius:1.6rem;padding:0.8rem 1.6rem;font-size:1.5rem;max-width:26rem}
+.compara .dif{border-color:var(--rojo)}
+.compara span{font-size:14vh;line-height:1.1}
+.compara b{font-family:var(--mono);font-weight:400;text-transform:uppercase;font-size:0.85rem;letter-spacing:0.04em;color:var(--tinta-suave)}
+.memo{display:grid;grid-template-columns:repeat(5,auto);gap:1.4vh}
+.memo button{width:15vh;height:15vh;max-width:17vw;max-height:17vw;padding:0;font-size:8vh;line-height:1;border-radius:1.4rem;background:var(--pino);font-family:var(--display);color:var(--tinta-suave)}
+.memo button.abierta{background:#08080d}
+.memo button.ok{background:#08080d;opacity:0.35}
+.pistas{list-style:none;padding:0;display:flex;flex-direction:column;gap:0.5rem;width:100%;max-width:52rem;text-align:left}
+.pistas li{background:#08080d;border-radius:1.2rem;padding:0.6rem 1.2rem;font-size:1.5rem}
+.pistas b{font-family:var(--mono);font-weight:400;text-transform:uppercase;font-size:0.8rem;letter-spacing:0.04em;color:var(--tinta-suave);margin-right:1rem}
+.prohibidas{display:flex;gap:0.8rem;align-items:center;justify-content:center;flex-wrap:wrap;font-size:1.4rem;color:var(--tinta-suave)}
+.prohibidas b{background:#a32258;color:var(--papel);border-radius:999px;padding:0.2rem 1.1rem;font-weight:600}
+.duelo{display:flex;align-items:stretch;gap:1.2rem;width:100%;max-width:62rem}
+.opc{flex:1;display:flex;align-items:center;justify-content:center;background:#08080d;border-radius:2rem;padding:1.6rem;font-family:var(--display);font-weight:600;letter-spacing:-0.02em;font-size:2.3rem;line-height:1.12;border:0.2rem solid var(--rojo)}
+.opc + .o + .opc{border-color:var(--verde)}
+.duelo .o{align-self:center;font-family:var(--mono);text-transform:uppercase;color:var(--tinta-suave)}
+@media (max-width:700px){.orden{grid-template-columns:1fr 1fr}.grilla{font-size:9vw}.cats,.ops{grid-template-columns:1fr}.palabra{font-size:3rem}.duelo{flex-direction:column}}
+</style>
+<section id="juego" hidden></section>
+</main>
+
+<script src="lang/es-ES.js"></script>
+<script src="lang/pt-BR.js"></script>
+<script src="lang/en-US.js"></script>
+<script>
+var EQ = [{e:'🦌',c:'b-rojo'},{e:'🧝',c:'b-verde'}];
+
+var MIMICA = [['🐘','Elefante'],['🐒','Mono'],['🐧','Pingüino'],['🐍','Serpiente'],['🐸','Rana'],['🦁','León'],['🐔','Gallina'],['🐶','Perro'],['🐱','Gato'],['🐴','Caballo'],['🦆','Pato'],['🐟','Pez'],['🦀','Cangrejo'],['🐰','Conejo'],['🦒','Jirafa'],['🦅','Águila'],['🐢','Tortuga'],['🦈','Tiburón'],['🐝','Abeja'],['🦖','Dinosaurio'],['🐫','Camello'],
+['🦷','Lavarse los dientes'],['🚿','Ducharse'],['🍳','Cocinar'],['🎣','Pescar'],['🏊','Nadar'],['🚴','Andar en bici'],['😴','Dormir'],['📸','Sacar una foto'],['🎸','Tocar la guitarra'],['🥁','Tocar la batería'],['⚽','Jugar al fútbol'],['🎾','Jugar al tenis'],['🚗','Manejar'],['🧹','Barrer'],['💃','Bailar'],['🤧','Estornudar'],['📖','Leer un libro'],['🎈','Inflar un globo'],['🧗','Escalar'],['🏄','Surfear'],['🎿','Esquiar'],['🤳','Sacarse una selfie'],['🍕','Comer pizza'],['🧉','Tomar mate'],['🥊','Boxear'],['🏋️','Levantar pesas'],['🧘','Hacer yoga'],['🎤','Cantar'],['🐕','Pasear al perro'],['✂️','Cortar el pelo'],['🎂','Soplar las velitas'],['🤹','Hacer malabares'],
+['🎅','Papá Noel'],['🎄','Armar el arbolito'],['🎁','Abrir un regalo'],['🦌','Reno'],['⛄','Muñeco de nieve'],['🎆','Fuegos artificiales'],['🥂','Brindar'],['🔔','Tocar la campana'],['🍾','Descorchar una botella'],['👑','Rey Mago'],
+['🚒','Bombero'],['👮','Policía'],['🦸','Superhéroe'],['🧟','Zombi'],['🤖','Robot'],['👻','Fantasma'],['🧙','Mago'],['☠️','Pirata'],['🤡','Payaso'],['👶','Bebé'],['🧛','Vampiro'],['🚀','Astronauta'],['💉','Doctor'],['🕵️','Detective'],['🤠','Vaquero'],['👸','Princesa']];
+
+var IMAGEN = [['🍕','Pizza'],['🐘','Elefante'],['🎸','Guitarra'],['🚀','Cohete'],['🍉','Sandía'],['🦋','Mariposa'],['🚲','Bicicleta'],['⚽','Pelota de fútbol'],['🎄','Árbol de Navidad'],['🎅','Papá Noel'],['🍦','Helado'],['🐢','Tortuga'],['🌈','Arcoíris'],['🚂','Tren'],['🍔','Hamburguesa'],['🐙','Pulpo'],['⛄','Muñeco de nieve'],['🎁','Regalo'],['🦒','Jirafa'],['🍓','Frutilla'],['🚁','Helicóptero'],['🐧','Pingüino'],['🌵','Cactus'],['🎈','Globo'],['🍩','Dona'],['🦁','León'],['☂️','Paraguas'],['🚒','Autobomba'],['🍌','Banana'],['🐝','Abeja'],['🎂','Torta'],['🌋','Volcán'],['🦀','Cangrejo'],['🍍','Ananá'],['🚜','Tractor'],['🐬','Delfín'],['👑','Corona'],['🍿','Pochoclo'],['🦉','Búho'],['⛵','Velero'],['🌻','Girasol'],['🐊','Cocodrilo'],['🍎','Manzana'],['🎺','Trompeta'],['🐞','Vaquita de San Antonio'],['🔔','Campana'],['🍇','Uvas'],['🚌','Colectivo'],['🐳','Ballena'],['🎃','Calabaza'],['🕷️','Araña'],['🌮','Taco'],['🥕','Zanahoria'],['🦓','Cebra'],['🏰','Castillo'],['🎡','Vuelta al mundo'],['🦄','Unicornio'],['🍄','Hongo'],['🐌','Caracol']];
+
+/* Cada pregunta: [texto, correcta, incorrecta, incorrecta, incorrecta] */
+var TRIVIA = {
+ navidad:{t:'🎄 Navidad',s:'',q:[
+  ['¿Cuántos Reyes Magos hay según la tradición?','Tres','Dos','Cuatro','Doce'],
+  ['¿Qué animales tiran del trineo de Papá Noel?','Renos','Caballos','Perros','Camellos'],
+  ['¿Cómo se llama el reno de la nariz roja?','Rodolfo','Ramón','Bambi','Trueno'],
+  ['¿Qué día llegan los Reyes Magos?','El 6 de enero','El 25 de diciembre','El 1 de enero','El 31 de diciembre'],
+  ['Según la tradición, ¿en qué ciudad nació Jesús?','Belén','Jerusalén','Nazaret','Roma'],
+  ['¿De qué colores es el típico bastón de caramelo navideño?','Rojo y blanco','Verde y amarillo','Azul y blanco','Rojo y negro'],
+  ['En "Mi pobre angelito", ¿cómo se llama el nene que queda solo en casa?','Kevin','Tommy','Billy','Charlie'],
+  ['¿Qué personaje verde se quiere robar la Navidad?','El Grinch','Shrek','Hulk','Yoda'],
+  ['¿Qué les dejan los chicos a los camellos de los Reyes?','Pasto y agua','Galletitas y leche','Zanahorias y jugo','Pan y queso'],
+  ['¿De qué país viene el panettone, primo del pan dulce?','Italia','España','Francia','Alemania']]},
+ chicos:{t:'🧒 Para los más chicos',s:'Responden los niños del equipo',q:[
+  ['¿Cuántas patas tiene una araña?','Ocho','Seis','Cuatro','Diez'],
+  ['¿Qué animal hace "muuu"?','La vaca','La oveja','El pato','El caballo'],
+  ['¿Cuántos días tiene una semana?','Siete','Cinco','Diez','Seis'],
+  ['¿Qué animal es "el rey de la selva"?','El león','El elefante','El mono','El tigre'],
+  ['¿Cuántos colores tiene el arcoíris?','Siete','Tres','Cinco','Diez'],
+  ['¿Cómo se llama el muñeco de nieve de "Frozen"?','Olaf','Sven','Kristoff','Hans'],
+  ['¿Cuál es el animal más alto del mundo?','La jirafa','El elefante','El caballo','El oso'],
+  ['¿En qué se convierte una oruga?','En mariposa','En abeja','En pájaro','En rana'],
+  ['¿Cuántos lados tiene un triángulo?','Tres','Cuatro','Dos','Cinco'],
+  ['¿Qué animal es Bluey?','Una perrita','Una gatita','Una osita','Una coneja'],
+  ['¿Qué fruta es amarilla y les encanta a los monos?','La banana','La manzana','La frutilla','La sandía'],
+  ['¿De dónde sale la leche?','De la vaca','De la gallina','Del árbol','Del río']]},
+ mundo:{t:'🌍 Mundo y naturaleza',s:'',q:[
+  ['¿Cuál es el planeta más grande del sistema solar?','Júpiter','Saturno','La Tierra','Marte'],
+  ['¿Cuál es el océano más grande?','El Pacífico','El Atlántico','El Índico','El Ártico'],
+  ['¿Cuál es el animal terrestre más rápido?','El guepardo','El león','El caballo','El avestruz'],
+  ['¿Cuál es el río más caudaloso del mundo?','El Amazonas','El Nilo','El Paraná','El Misisipi'],
+  ['¿Cuál es la montaña más alta del mundo?','El Everest','El Aconcagua','El Kilimanjaro','El Mont Blanc'],
+  ['¿Cuál es el animal más grande del planeta?','La ballena azul','El elefante africano','El tiburón ballena','La jirafa'],
+  ['¿Cuántos corazones tiene un pulpo?','Tres','Uno','Dos','Ocho'],
+  ['¿Cuál es el planeta más cercano al Sol?','Mercurio','Venus','Marte','La Tierra'],
+  ['¿Cuál es el único mamífero que puede volar?','El murciélago','La ardilla','El pingüino','El ornitorrinco'],
+  ['¿Cuál es el desierto cálido más grande del mundo?','El Sahara','El de Atacama','El de Gobi','El de Kalahari'],
+  ['¿Qué gas necesitamos respirar para vivir?','Oxígeno','Helio','Dióxido de carbono','Hidrógeno'],
+  ['¿Cuántas patas tiene un insecto?','Seis','Ocho','Cuatro','Diez']]},
+ argentina:{t:'🇦🇷 Argentina',s:'',q:[
+  ['¿Cuál es la montaña más alta de América?','El Aconcagua','El Champaquí','El Lanín','El Fitz Roy'],
+  ['¿En qué año ganó Argentina su tercer Mundial?','2022','2018','2014','1990'],
+  ['¿Cuántas provincias tiene Argentina?','23','24','22','21'],
+  ['¿Quién creó a Mafalda?','Quino','Fontanarrosa','Caloi','Liniers'],
+  ['¿Qué se celebra el 9 de julio?','El Día de la Independencia','La Revolución de Mayo','El Día de la Bandera','El Día de la Tradición'],
+  ['¿Cuál es la flor nacional?','El ceibo','La rosa','El jacarandá','La margarita'],
+  ['¿Cuál es el ave nacional?','El hornero','El cóndor','El ñandú','El tero'],
+  ['¿En qué provincia están las Cataratas del Iguazú?','Misiones','Corrientes','Chaco','Formosa'],
+  ['¿En qué ciudad está el Monumento a la Bandera?','Rosario','Buenos Aires','Córdoba','Tucumán'],
+  ['¿Cuál es la ciudad más austral del país?','Ushuaia','Río Gallegos','Bariloche','El Calafate'],
+  ['¿En qué provincia está el glaciar Perito Moreno?','Santa Cruz','Chubut','Tierra del Fuego','Neuquén'],
+  ['¿En qué país se jugó el Mundial que Argentina ganó en 1986?','México','Italia','España','Argentina']]},
+ cine:{t:'🎬 Cine y música',s:'',q:[
+  ['¿Cómo se llama el vaquero de "Toy Story"?','Woody','Buzz','Andy','Rex'],
+  ['¿Qué pececito se pierde y su papá lo busca por todo el océano?','Nemo','Dory','Flounder','Willy'],
+  ['¿Cómo se llama el papá de Simba?','Mufasa','Scar','Timón','Rafiki'],
+  ['¿En qué escuela estudia Harry Potter?','Hogwarts','Narnia','Oxford','Rivendel'],
+  ['¿Qué banda cantaba "Yellow Submarine"?','The Beatles','The Rolling Stones','Queen','ABBA'],
+  ['¿Cuántas cuerdas tiene una guitarra criolla?','Seis','Cuatro','Cinco','Ocho'],
+  ['¿Cómo se llama el plomero de bigote y gorra roja de Nintendo?','Mario','Luigi','Sonic','Wario'],
+  ['¿Qué superhéroe viene del planeta Krypton?','Superman','Batman','Spider-Man','Iron Man'],
+  ['En "Frozen", ¿qué hermana tiene poderes de hielo?','Elsa','Anna','Moana','Mérida'],
+  ['¿Quién canta "Waka Waka"?','Shakira','Thalía','Lali','Tini'],
+  ['¿Qué ogro verde vive en un pantano?','Shrek','El Grinch','Hulk','Mike Wazowski'],
+  ['¿Quién fue el cantante de Soda Stereo?','Gustavo Cerati','Charly García','Fito Páez','Andrés Calamaro']]}
+};
+
+var QUIEN = ['quedarse dormido antes del brindis','comerse el último pedazo de pan dulce','llorar con una película','perder el celular dentro de la casa','ganar un concurso de baile','sobrevivir en una isla desierta','hacerse famoso en internet','olvidarse dónde estacionó el auto','cantar a los gritos en la ducha','abrir los regalos antes de tiempo','reírse en un momento serio','llegar tarde a su propio cumpleaños','hablarle a los animales como si entendieran','ganar un millón y gastarlo en una semana','quemar el asado','quedarse despierto hasta el amanecer','contar el mismo chiste tres veces','adoptar diez perros','perderse aunque use el GPS','hacer trampa en un juego de mesa','comer más postre que nadie','llegar a presidente','bailar arriba de la mesa','mandar un mensaje al grupo equivocado','ponerse a ordenar en plena fiesta','esconder los turrones para comerlos después'];
+
+var CANCIONES = ["Feliz cumpleaños", "Manuelita", "El reino del revés", "El twist del Mono Liso", "Canción de tomar el té", "Arroz con leche", "El payaso Plin Plin", "Chu chu ua", "Hola Don Pepito", "Un elefante se balanceaba", "De música ligera", "Persiana americana", "Matador", "Mariposa technicolor", "Rasguña las piedras", "Seminare", "Muchacha (ojos de papel)", "La balsa", "Ji ji ji", "Flaca", "Lamento boliviano", "Mil horas", "Spaghetti del rock", "Crimen", "11 y 6", "Loco (tu forma de ser)", "Vasos vacíos", "La rubia tarada", "El amor después del amor", "Costumbres argentinas", "No voy en tren", "Me gustas mucho", "Avanti morocha", "Demoliendo hoteles", "Color esperanza", "Soy cordobés", "Lo mejor del amor", "La mano de Dios", "Ocho cuarenta", "Quién se ha tomado todo el vino", "Beso a beso", "Fuiste", "No me arrepiento de este amor", "Corazón valiente", "Una calle me separa", "El bombón asesino", "Nunca me faltes", "La pollera amarilla", "Zamba de mi esperanza", "Luna tucumana", "Balderrama", "Alfonsina y el mar", "Merceditas", "Kilómetro 11", "La Cumparsita", "Por una cabeza", "El día que me quieras", "Adiós Nonino", "Muchachos", "El Himno Nacional Argentino", "Aurora", "La Marcha de San Lorenzo", "Vamos, vamos, Argentina", "Un verano italiano (Mundial 90)", "Olvídame y pega la vuelta", "La felicidad", "Rosa, Rosa", "Fuiste mía un verano", "Corazón con agujeritos (Chiquititas)", "Flores amarillas (Floricienta)", "Las Divinas (Patito Feo)", "En mi mundo (Violetta)", "La cortina de Casados con hijos", "La cortina de El Chavo", "Los Simpson", "Miénteme", "Disciplina", "Adán y Eva", "Canguro", "Entre nosotros", "Noche de paz", "Jingle Bells", "Mi burrito sabanero", "Feliz Navidad"].map(function(t){ return ['🎵', t]; });
+
+var PELIS = [['🦁👑','El Rey León'],['🧊👸⛄','Frozen'],['🐠🔍','Buscando a Nemo'],['🤠🚀🧸','Toy Story'],['🕷️🕸️🏙️','El Hombre Araña'],['🚢🧊💔','Titanic'],['🦖🏝️','Jurassic Park'],['👻🚫','Los Cazafantasmas'],['🧙⚡👓','Harry Potter'],['🏠🎈👴','Up'],['🐀🍲','Ratatouille'],['🤖🌱🌍','WALL-E'],['🐼🥋','Kung Fu Panda'],['🧞🐒🕌','Aladdín'],['🧜🐠🦀','La Sirenita'],['🍫🏭🎩','Charlie y la fábrica de chocolate'],['☠️⚓🚢','Piratas del Caribe'],['🦇🌃','Batman'],['💀🎸🌼','Coco'],['🚗⚡🏁','Cars'],['👽🚲🌕','E.T.'],['🦍🏙️','King Kong'],['🐧💃','Happy Feet'],['🧽🍍','Bob Esponja'],['🍎👸😴','Blancanieves'],['🐘👂🎪','Dumbo'],['🤥👃','Pinocho'],['👹🐴👸','Shrek'],['🏠😱👦','Mi pobre angelito'],['🦈🌊😱','Tiburón'],['🧠😀😢😡','Intensa-Mente'],['🐉👦⚔️','Cómo entrenar a tu dragón'],['🚂🎄🎫','El Expreso Polar'],['💍🌋🧙','El Señor de los Anillos'],['🌌⚔️🤖','Star Wars'],['🐷🕷️🕸️','La telaraña de Charlotte']];
+
+/* [afirmación, es verdadera, explicación] */
+var VF = [
+ ['Los murciélagos son ciegos.',false,'ven, y además se orientan con el eco de sus sonidos.'],
+ ['La Gran Muralla China se ve a simple vista desde la Luna.',false,'desde la Luna no se distingue ninguna construcción.'],
+ ['El tomate es una fruta.',true,'para la botánica es el fruto de la planta, aunque lo comamos como verdura.'],
+ ['El Sol es una estrella.',true,'es la estrella más cercana a la Tierra.'],
+ ['Las arañas son insectos.',false,'son arácnidos: tienen ocho patas y los insectos, seis.'],
+ ['Los pingüinos viven en el Polo Norte.',false,'viven en el hemisferio sur.'],
+ ['Los delfines son peces.',false,'son mamíferos y respiran aire.'],
+ ['Al nivel del mar, el agua hierve a 100 grados.',true,'en la montaña hierve a menos temperatura.'],
+ ['Un año bisiesto tiene 366 días.',true,'el día extra es el 29 de febrero.'],
+ ['Los avestruces esconden la cabeza bajo la tierra cuando tienen miedo.',false,'es un mito: bajan la cabeza al suelo para cuidar sus huevos.'],
+ ['Los humanos adultos tenemos más de 200 huesos.',true,'tenemos 206.'],
+ ['Venus es el planeta más caliente del sistema solar.',true,'es más caliente que Mercurio aunque esté más lejos del Sol.'],
+ ['Los koalas son osos.',false,'son marsupiales, como los canguros.'],
+ ['Australia es más ancha que la Luna.',true,'Australia mide unos 4.000 km de ancho y la Luna unos 3.500 de diámetro.'],
+ ['El Titanic se hundió en 1912.',true,'en su primer viaje, tras chocar con un iceberg.'],
+ ['Los tiburones son mamíferos.',false,'son peces.'],
+ ['La bandera argentina tiene un sol en el centro.',true,'se llama Sol de Mayo.'],
+ ['Un triángulo tiene cuatro lados.',false,'tiene tres.'],
+ ['El monte Everest está en África.',false,'está en Asia, en el Himalaya.'],
+ ['Según la tradición, Papá Noel vive en el Polo Sur.',false,'vive en el Polo Norte.'],
+ ['Los flamencos nacen rosados.',false,'nacen grises y se vuelven rosados por lo que comen.'],
+ ['Un pulpo tiene ocho brazos.',true,'por eso se llama octópodo.'],
+ ['La Luna tiene luz propia.',false,'refleja la luz del Sol.'],
+ ['Messi nació en Rosario.',true,'en 1987.'],
+ ['El español es el idioma con más hablantes nativos del mundo.',false,'el primero es el chino mandarín; el español es el segundo.'],
+ ['Una hormiga puede cargar más que su propio peso.',true,'puede levantar muchas veces lo que pesa.'],
+ ['El hielo flota en el agua.',true,'es menos denso que el agua líquida.'],
+ ['Las jirafas tienen la lengua oscura, casi violeta.',true,'se cree que el color la protege del sol.'],
+ ['Los renos existen de verdad.',true,'viven en zonas frías del hemisferio norte.'],
+ ['El arcoíris tiene diez colores.',false,'se cuentan siete.']];
+
+/* ---------- idiomas ---------- */
+/* es-AR se arma con los datos de arriba. es-ES, pt-BR y en-US llegan de lang/*.js; si un archivo no carga, ese idioma no se ofrece. */
+var PACKS = window.LANG_PACKS || {};
+var LANGS = {};
+LANGS['es-AR'] = {
+  nome: 'Español (Argentina)',
+  teams: ['Renos', 'Duendes'],
+  ui: {
+    sobre: 'Juegos en equipo para la familia', titulo: 'Nochebuena en juego',
+    bajada: 'Dos equipos, un solo control. Repartan un niño en cada equipo y elijan un juego. Los puntos se suman solos y se pueden corregir arriba con + y −.',
+    aviso: 'Con el control de la tele: apuntá y presioná OK.', full: 'Pantalla completa', menu: 'Volver al menú',
+    verGan: 'Ver quién va ganando', nueva: 'Empezar partida nueva', nuevaConf: 'Se borran los puntos. Tocá de nuevo para confirmar',
+    opciones: 'Opciones', idioma: 'Idioma', tagExt: 'Con celulares',
+    cajaLead: '¿Qué hay en la caja?', cajaVale: 'Acertar ahora vale {n}. Pistas dadas: {k} de {m}', otraPista: 'Dar otra pista', pista: 'Pista {k}', sigCaja: 'Otra caja',
+    notaDesc: 'Suena un segundo de una canción. El primero que pulsa en su celular, responde. Se abre en otra página.',
+    tagSi: 'Suma puntos', tagNo: 'Sin puntos', juega: 'Juegan: {t}', turnOf: 'Turno: {t}',
+    n_back: 'Elijan quién adivina: se sienta de espaldas a la tele.',
+    n_mimica: 'El resto del equipo actúa sin hablar.',
+    n_tararea: 'El resto del equipo tararea la canción sin decir la letra ni el título.',
+    n_tabu: 'El resto del equipo describe la palabra sin decir las prohibidas.',
+    n_ctrl: 'El otro equipo maneja el control.',
+    n_cats: 'Sale una categoría. Digan todos los que puedan, de a uno y sin repetir. El otro equipo cuenta con el botón +1.',
+    start: 'Empezar: {s} segundos', got: '¡Adivinó! +1', pass: 'Pasar', hits: 'aciertos', sinDecir: 'Sin decir',
+    tiempo: '¡Tiempo!', sumo: '{t}: +{n} en este turno', ahora: 'Ahora: {t}',
+    vale: 'Ahora vale {n}. ¡Griten la respuesta!', acerto: 'Acertó: {t}', nadie: 'Nadie sabe: mostrar', punto: '{t}: +{n}', nadieSaco: 'Nadie la sacó',
+    sigImg: 'Siguiente imagen', pelisNota: '¿Qué película es? El primero que la grita se lleva 2 puntos.', sigPeli: 'Siguiente película',
+    elige: 'Elige categoría: {t}', sorpresa: 'Sorpresa', sorpresaSub: 'Cualquier categoría', responde: 'Responde: {t}',
+    correcto: '¡Correcto! +1: {t}', noEra: 'No era. La respuesta está en verde.', sigue: 'Sigue: {t}',
+    verdadero: 'Verdadero', falso: 'Falso', esV: 'Es verdadero: ', esF: 'Es falso: ', noEraCorto: 'No era. ',
+    quienLead: '¿Quién de esta familia es más capaz de…', contar: 'Contar 3, 2, 1', otra: 'Otra frase', senalen: '¡Señalen!',
+    preferLead: '¿Qué preferirías?', o: 'o', preferNota: 'A la cuenta de tres: mano arriba por la primera, brazos cruzados por la segunda.', voten: '¡Voten!', otraPreg: 'Otra pregunta',
+    empate: 'Van empatados en {n}', empateNota: 'Una ronda más de imagen misteriosa para desempatar.', gana: 'Va ganando: {t}', a: '{a} a {b}', seguir: 'Seguir jugando',
+    g: {
+      mimica: ['Mímica al revés', 'Uno se sienta de espaldas a la tele. Su equipo le actúa lo que aparece. 60 segundos.'],
+      tararea: ['Tarareá la canción', 'Igual que la mímica, pero el equipo tararea la canción sin decir la letra.'],
+      tabu: ['Palabras prohibidas', 'El equipo describe la palabra sin decir las tres prohibidas.'],
+      imagen: ['Imagen misteriosa', 'Un dibujo borroso se aclara de a poco. El primero que grita qué es, gana.'],
+      caja: ['La caja', 'Hay algo adentro. Arriesguen qué es; si nadie acierta, sale una pista por vez. Con menos pistas, más puntos.'],
+      pelis: ['Películas en emojis', 'Aparecen unos emojis. El primero que grita la película se lleva 2 puntos.'],
+      trivia: ['Trivia por equipos', 'Cada equipo elige categoría y responde. Hay una categoría para los más chicos.'],
+      vf: ['Verdadero o falso', 'Una afirmación por turno. El equipo decide rápido y se explica la respuesta.'],
+      cats: ['Categorías contra reloj', 'Sale una categoría y el equipo dice todo lo que se le ocurra en 30 segundos.'],
+      quien: ['¿Quién es más capaz de…?', 'Sale una frase y a la cuenta de tres todos señalan a alguien.'],
+      prefer: ['¿Qué preferirías?', 'Dos opciones disparatadas. Todos votan al mismo tiempo.']
+    }
+  },
+  mimica: MIMICA.map(function (x) { return x[1]; }),
+  imagen: IMAGEN.map(function (x) { return x[1]; }),
+  pelis: PELIS.map(function (x) { return x[1]; }),
+  songs: CANCIONES.map(function (x) { return x[1]; }),
+  trivia: TRIVIA, vf: VF, quien: QUIEN,
+  caja: [['🔑','Una llave','Es más chica que una mano','Suele ser de metal','Casi todos llevan una encima','Si se pierde, uno se queda afuera','Abre puertas'],
+    ['🕯️','Una vela','Se usa más de noche','Se va achicando mientras se usa','Aparece en los cumpleaños','Hay que soplarla','Da luz con una llamita'],
+    ['☂️','Un paraguas','Se abre y se cierra','Mucha gente lo olvida en cualquier lado','Sirve solo algunos días','Dicen que abrirlo adentro trae mala suerte','Protege de la lluvia'],
+    ['⏰','Un despertador','Nadie lo quiere escuchar','Tiene números','Trabaja de mañana','Se apaga de un manotazo','Suena para levantarse'],
+    ['🧲','Un imán','Es chico','Vive en la heladera','No necesita pilas','Se pega solo','Atrae metales'],
+    ['🎈','Un globo','Pesa casi nada','Viene en muchos colores','Si se pincha, asusta','Se llena de aire','Decora los cumpleaños'],
+    ['🧼','Un jabón','Resbala','Tiene perfume','Se gasta con el uso','Hace espuma','Sirve para lavarse las manos'],
+    ['🔦','Una linterna','Entra en una mano','Lleva pilas','Se usa en los campamentos','Es útil cuando se corta la luz','Alumbra en la oscuridad'],
+    ['🎲','Un dado','Es un cubo','Tiene puntitos','Se tira','Decide la suerte en los juegos de mesa','Tiene seis caras numeradas'],
+    ['🧩','Un rompecabezas','Viene en muchas partes','Requiere paciencia','Trae un dibujo en la tapa','Siempre falta una pieza','Hay que encastrar todo para armar la imagen'],
+    ['🥄','Una cuchara','Está en todas las cocinas','Es de metal','Se usa con la sopa','No pincha ni corta','Sirve para comer o revolver'],
+    ['📱','Un celular','Casi todos tienen uno','Se carga todas las noches','Tiene pantalla','Saca fotos','Sirve para llamar y mandar mensajes'],
+    ['🧸','Un oso de peluche','Es suave','No come ni duerme, pero acompaña','Tiene orejas redondas','Vive en la cama de los chicos','Es un animal de juguete para abrazar'],
+    ['🍫','Un chocolate','Viene envuelto','Se derrite con el calor','Es marrón','Se hace con cacao','Es el dulce favorito de muchos'],
+    ['⚽','Una pelota','Es redonda','Rebota','Se patea','Hay una en cada plaza','Sin ella no hay partido de fútbol'],
+    ['⌚','Un reloj','Se lleva en la muñeca','Tiene agujas o números','Hace tic tac','Algunos son inteligentes','Dice la hora'],
+    ['🧊','Un cubito de hielo','Es transparente','Está muy frío','Flota','Desaparece si queda afuera','Enfría las bebidas'],
+    ['🎒','Una mochila','Tiene cierres','Se lleva en la espalda','Adentro puede haber de todo','Va a la escuela todos los días','Sirve para cargar útiles y libros'],
+    ['⭐','Una estrella de Navidad','Brilla','Va en lo más alto','Aparece en diciembre','Tiene puntas','Corona el árbol de Navidad'],
+    ['🧣','Una bufanda','Es larga','Suele ser de lana','Se usa en invierno','Da vueltas','Abriga el cuello']],
+  prefer: [['hablar siempre cantando','caminar siempre bailando'],['poder volar','ser invisible'],['vivir sin postre','vivir sin pizza'],['tener un dragón de mascota','tener un unicornio de mascota'],['vacaciones en la playa','vacaciones en la nieve'],['viajar al pasado','viajar al futuro'],['comer solo dulce','comer solo salado'],['hablar con los animales','hablar todos los idiomas'],['no usar nunca más el celular','no ver nunca más la tele'],['tener diez hermanos','ser hijo único'],['ser la persona más fuerte del mundo','ser la persona más rápida del mundo'],['que siempre sea Navidad','que siempre sea tu cumpleaños'],['vivir en un castillo','vivir en una nave espacial'],['bañarse en chocolate','bañarse en gaseosa'],['tener trompa de elefante','tener cuello de jirafa'],['saber todas las respuestas','tener suerte en todo'],['levantarse siempre a las 5','acostarse siempre a las 8'],['comer pizza todos los días','comer helado todos los días']],
+  cats: ['Frutas','Animales de la selva','Países','Colores','Cosas que hay en una cocina','Deportes','Superhéroes','Nombres que empiezan con M','Instrumentos musicales','Películas de dibujos animados','Cosas para llevar a la playa','Sabores de helado','Marcas de autos','Animales del mar','Cosas de Navidad','Profesiones','Partes del cuerpo','Ciudades del mundo','Verduras','Juguetes','Personajes de Disney','Cosas redondas'],
+  tabu: [['Playa','arena','mar','sol'],['Pizza','queso','Italia','masa'],['Navidad','regalos','árbol','diciembre'],['Fútbol','pelota','gol','cancha'],['Perro','ladrar','mascota','hueso'],['Escuela','maestra','clases','alumnos'],['Helado','frío','verano','cucurucho'],['Avión','volar','alas','aeropuerto'],['Cumpleaños','torta','velas','años'],['Luna','noche','cielo','astronauta'],['Dentista','dientes','muelas','boca'],['Bicicleta','pedales','ruedas','casco'],['Lluvia','agua','nubes','paraguas'],['Cine','película','pochoclo','pantalla'],['Jirafa','cuello','alta','África'],['Guitarra','cuerdas','música','tocar'],['Bombero','fuego','manguera','camión'],['Chocolate','dulce','cacao','marrón'],['Dormir','cama','noche','sueño'],['Abuela','nieto','mamá','mayor'],['Supermercado','comprar','carrito','comida'],['Reloj','hora','tiempo','pulsera'],['Papá Noel','trineo','barba','regalos'],['Pirata','barco','tesoro','parche'],['Astronauta','espacio','cohete','luna'],['Mariposa','alas','oruga','volar']]
+};
+if (typeof PACKS['es-ES'] === 'function') { try { LANGS['es-ES'] = PACKS['es-ES'](LANGS['es-AR']); } catch (e) {} }
+if (PACKS['pt-BR']) LANGS['pt-BR'] = PACKS['pt-BR'];
+if (PACKS['en-US']) LANGS['en-US'] = PACKS['en-US'];
+
+/* ---------- Argentina a fondo: contenido que solo tiene es-AR ---------- */
+(function(){
+  var AR = LANGS['es-AR'];
+  AR.ui = JSON.parse(JSON.stringify(AR.ui));
+  AR.ui.sobre = 'Juegos en equipo, bien argentinos';
+  AR.mimicaX = [['🧉','Cebar mate'],['🥩','Hacer un asado'],['⚽','Festejar un gol'],['💃','Bailar tango'],['🕺','Bailar cuarteto'],['🥟','Comer empanadas'],['🚌','Viajar parado en el colectivo'],['🃏','Jugar al truco'],['🏆','Levantar la Copa del Mundo'],['🐎','Gaucho a caballo'],['🍦','Tomar un helado de dulce de leche'],['🥐','Comer medialunas'],['📣','Alentar en la cancha'],['🧤','Atajar un penal'],['🎸','Guitarrear en un fogón'],['🏖️','Llevar la heladerita a la playa'],['🚕','Parar un taxi'],['🔥','Prender el fuego del asado'],['🥁','Tocar el bombo'],['😘','Saludar a todos con un beso'],['🍕','Comer pizza de parado'],['🌭','Comer un choripán'],['😴','Dormir la siesta'],['📺','Gritarle a la tele en un partido']];
+  AR.caja = AR.caja.concat([['🧉','Un mate','Es redondo y hueco','Pasa de mano en mano','Se toma caliente','Lleva yerba','Se toma con bombilla'],['🥟','Una empanada','Se come con la mano','Tiene repulgue','Puede ser frita o al horno','En cada provincia la hacen distinto','Viene rellena de carne, pollo o jamón y queso'],['🍪','Un alfajor','Se compra en el kiosco','Viene envuelto','Tiene dos tapas','Hay de chocolate y de maicena','Está relleno de dulce de leche'],['🃏','Un mazo de cartas españolas','Entra en un bolsillo','Hay que mezclarlo','Tiene cuatro palos','Trae espadas, bastos, oros y copas','Con esto se juega al truco'],['🏆','La Copa del Mundo','Es dorada','Pesa unos seis kilos','Se entrega cada cuatro años','Messi la levantó en Qatar','Es el trofeo más deseado del fútbol'],['🥐','Una medialuna','Tiene forma curva','Se come a la mañana','Hay de grasa y de manteca','Va con el café con leche','Es la factura más famosa']]);
+  AR.imagenX = [['🧉','Mate'],['🥟','Empanada'],['🥐','Medialuna'],['🥩','Bife'],['🏆','Copa'],['🦙','Llama'],['🌭','Pancho'],['🍷','Copa de vino'],['🐎','Caballo'],['🧀','Queso']];
+  AR.tabu = AR.tabu.concat([['Mate','yerba','bombilla','agua'],['Asado','carne','parrilla','fuego'],['Messi','fútbol','diez','Mundial'],['Obelisco','Buenos Aires','monumento','9 de Julio'],['Tango','baile','bandoneón','Gardel'],['Empanada','carne','repulgue','masa'],['Colectivo','boleto','parada','chofer'],['Truco','cartas','envido','naipes'],['Maradona','Diego','mano','diez'],['Gaucho','caballo','campo','bombacha'],['Alfajor','dulce de leche','chocolate','kiosco'],['Siesta','dormir','tarde','almuerzo'],['Choripán','chorizo','pan','cancha'],['Cataratas','Iguazú','agua','Misiones'],['Bariloche','nieve','chocolate','egresados'],['Pampa','campo','llanura','vacas'],['Medialuna','desayuno','facturas','café'],['Sobremesa','comida','charlar','mesa'],['Ñoquis','papa','pasta','29'],['Cuarteto','Córdoba','bailar','Mona'],['Kiosco','golosinas','comprar','esquina'],['Aguinaldo','sueldo','diciembre','junio'],['Dulce de leche','alfajor','untar','marrón'],['Glaciar','hielo','Perito Moreno','Calafate']]);
+  AR.cats = AR.cats.concat(['Provincias argentinas','Clubes de fútbol argentinos','Jugadores de la Selección','Bandas de rock nacional','Cosas que hay en un asado','Golosinas de kiosco','Programas de la tele argentina','Ciudades de Argentina','Comidas típicas argentinas','Cantantes argentinos','Lugares turísticos de Argentina','Tipos de facturas','Palabras bien argentinas','Gustos de empanada']);
+  AR.quien = AR.quien.concat(['cebar el peor mate','llorar con el himno','gritar un gol y despertar a todo el barrio','llegar tarde y echarle la culpa al tránsito','colarse en una fila','cantar truco sin tener nada','comerse todas las empanadas','dormir la siesta en cualquier lado','discutir de fútbol en la mesa','ponerle dulce de leche a todo','gritarle a la tele durante un partido','decir "yo te avisé"']);
+  AR.vf = AR.vf.concat([
+    ['La birome se llama así por su inventor, Ladislao Biro.',true,'la desarrolló y la lanzó viviendo en Argentina.'],
+    ['El colectivo es un invento argentino.',true,'nació en Buenos Aires en 1928, a partir de taxis compartidos.'],
+    ['Argentina tiene 24 provincias.',false,'tiene 23 provincias y la Ciudad Autónoma de Buenos Aires.'],
+    ['El Aconcagua está en Mendoza.',true,'es la montaña más alta de América.'],
+    ['Ushuaia es la capital de Tierra del Fuego.',true,'y es la ciudad más austral del país.'],
+    ['Messi jugó en la primera de Newell\'s.',false,'jugó en las inferiores y se fue a Barcelona de chico.'],
+    ['Argentina limita con cinco países.',true,'Chile, Bolivia, Paraguay, Brasil y Uruguay.'],
+    ['La Bombonera es la cancha de River.',false,'es la cancha de Boca; la de River es el Monumental.'],
+    ['El Obelisco está sobre la avenida 9 de Julio.',true,'en el cruce con la avenida Corrientes.'],
+    ['Las Cataratas del Iguazú están en Corrientes.',false,'están en Misiones.'],
+    ['El Día de la Bandera es el 20 de junio.',true,'recuerda a Manuel Belgrano, su creador.'],
+    ['Mafalda odia la sopa.',true,'es una de las marcas del personaje de Quino.'],
+    ['El Tren a las Nubes está en Salta.',true,'sube a más de 4.000 metros de altura.'],
+    ['El Perito Moreno es un volcán.',false,'es un glaciar, en Santa Cruz.'],
+    ['Argentina ganó su primer Mundial en 1978.',true,'jugando de local.'],
+    ['El bandoneón se inventó en Argentina.',false,'viene de Alemania, aunque acá se volvió el sonido del tango.'],
+    ['Gardel cantaba cuarteto.',false,'cantaba tango.'],
+    ['El ñandú puede volar.',false,'corre muy rápido, pero no vuela.'],
+    ['El Himno Nacional Argentino es de 1813.',true,'lo aprobó la Asamblea del Año XIII.'],
+    ['Maradona jugó en Boca.',true,'debutó en Argentinos Juniors y después pasó a Boca.']]);
+
+  /* Seis juegos que por ahora solo existen en es-AR: sus textos y datos viven acá, y el menú los muestra solo si U.g los trae. */
+  var G = AR.ui.g;
+  G.numero = ['El número justo', 'Sale una pregunta con número. Cada equipo arriesga y gana el que queda más cerca.'];
+  G.memo = ['Memotest', 'Cartas boca abajo. Se dan vuelta de a dos por turno; si son iguales, punto.'];
+  G.refran = ['Completá el refrán', 'Aparece la mitad de un refrán o un dicho bien nuestro. Hay que terminarlo.'];
+  G.distinto = ['Encontrá al distinto', 'Una grilla llena del mismo dibujo con uno apenas diferente. El primero que lo ve, gana.'];
+  G.orden = ['Ordenalo', 'Cuatro cosas para poner en orden. El equipo discute y decide.'];
+  G.estatuas = ['Estatuas', 'Cuando suena la música, todos bailan. Cuando se corta, quietos con la pose que sale.'];
+  var X = AR.ui;
+  X.numNota = 'Cada equipo dice un número. Gana el que queda más cerca.'; X.verResp = 'Mostrar la respuesta'; X.cerca = 'Más cerca: {t}';
+  X.empateBtn = 'Empate'; X.empateTxt = 'Empate: +1 para cada equipo'; X.sigPreg = 'Otra pregunta';
+  X.loDijo = 'Lo dijeron bien: +1'; X.noLoDijo = 'No lo dijeron'; X.sigRefran = 'Otro refrán';
+  X.ordenNota = 'Digan el orden en voz alta, por letra.'; X.ordenVer = 'Mostrar el orden'; X.ordenBien = 'Lo ordenaron bien: +2'; X.ordenMal = 'No era así';
+  X.distNota = 'Uno es distinto. El primero que lo encuentra va y lo señala en la tele.'; X.sigDist = 'Otra grilla'; X.losDemas = 'Los demás'; X.elDistinto = 'El distinto';
+  X.memoNota = 'Den vuelta dos cartas por turno. Si son iguales, suman un punto y siguen.'; X.memoFin = '¡Tablero completo!'; X.memoOtra = 'Otro tablero';
+  X.estNota = 'Cuando suena la música, todos bailan. Cuando se corta, quietos con la pose que sale. El que se mueve, pierde.';
+  X.estStart = 'Empezar'; X.estStop = 'Parar'; X.bailar = '¡A bailar!'; X.estatua = '¡Estatua!';
+  AR.numero = [['¿Cuántas teclas tiene un piano?','88'],['¿Cuántos huesos tiene un adulto?','206'],['¿Cuántos minutos tiene un día?','1.440'],['¿Cuántas patas suman tres arañas y un pato?','26'],['¿Cuántas casillas tiene un tablero de ajedrez?','64'],['¿En qué año llegó el hombre a la Luna?','1969'],['¿Cuántos segundos tiene una hora?','3.600'],['¿Cuántos metros mide la Torre Eiffel?','330'],['¿Cuántas letras tiene el abecedario español?','27'],['¿Cuántas semanas tiene un año?','52'],['¿Cuántos kilómetros se corren en una maratón?','42'],['¿Cuánto suman todos los puntos de un dado?','21'],['¿Cuántos dedos suman, entre manos y pies, cinco personas?','100'],['¿Cuántos jugadores hay en la cancha cuando empieza un partido de fútbol?','22'],['¿Cuántos dientes tiene un adulto, contando las muelas de juicio?','32'],['¿Cuántos días tiene un año bisiesto?','366'],['¿Cuántos lados suman un hexágono y un octógono?','14'],['¿En qué año se hundió el Titanic?','1912'],
+    ['¿Cuántos metros mide el Obelisco?','67,5'],['¿En qué año fue la Revolución de Mayo?','1810'],['¿Cuántos metros de altura tiene el Aconcagua?','6.961'],['¿Cuántos goles hizo Messi en el Mundial de Qatar?','7'],['¿Cuántas cartas se usan para jugar al truco?','40'],['¿En qué año se declaró la Independencia?','1816'],['¿Cuántos kilómetros tiene, más o menos, la Ruta 40?','5.200'],['¿A cuántos puntos se juega un truco largo?','30'],['¿En qué año nació Maradona?','1960'],['¿Cuántas provincias tiene Argentina?','23']];
+  AR.refran = [['Al que madruga','Dios lo ayuda'],['No por mucho madrugar','amanece más temprano'],['A caballo regalado','no se le miran los dientes'],['En casa de herrero','cuchillo de palo'],['Más vale pájaro en mano','que cien volando'],['Perro que ladra','no muerde'],['El que se fue a Sevilla','perdió su silla'],['Dime con quién andas','y te diré quién eres'],['A buen entendedor','pocas palabras'],['Ojos que no ven','corazón que no siente'],['No hay mal','que por bien no venga'],['El que ríe último','ríe mejor'],['Cría cuervos','y te sacarán los ojos'],['A río revuelto','ganancia de pescadores'],['Más vale tarde','que nunca'],['Al pan, pan','y al vino, vino'],['Camarón que se duerme','se lo lleva la corriente'],['Sobre gustos','no hay nada escrito'],['El que mucho abarca','poco aprieta'],['Agua que no has de beber','déjala correr'],['De tal palo','tal astilla'],['En boca cerrada','no entran moscas'],
+    ['El que no llora','no mama'],['Billetera mata','galán'],['Más perdido que','turco en la neblina'],['Andá a cantarle','a Gardel'],['El que avisa','no traiciona'],['Cada loco','con su tema'],['Más argentino que','el dulce de leche'],['Se quedó sin el pan','y sin la torta'],['Soldado que huye','sirve para otra guerra'],['Lo atamos','con alambre'],['No hay que gastar pólvora','en chimangos'],['Estamos al horno','con papas'],['Más vale maña','que fuerza'],['Mate lavado','ni al enemigo']];
+  /* [consigna, y las cuatro cosas ya en el orden correcto] */
+  AR.orden = [['Del más chico al más grande','una hormiga','un gato','un caballo','un elefante'],['Del más cercano al Sol al más lejano','Mercurio','la Tierra','Júpiter','Neptuno'],['Del invento más antiguo al más nuevo','la rueda','la imprenta','el teléfono','internet'],['De menos patas a más patas','un pez','una gallina','un perro','una araña'],['Del más rápido al más lento','un guepardo','un caballo','una persona','una tortuga'],['De la película más vieja a la más nueva','Blancanieves','El Rey León','Toy Story','Frozen'],['Del más corto al más largo','un segundo','un minuto','una hora','un día'],['Del más frío al más caliente','un cubito de hielo','agua de la canilla','un té recién hecho','lava de volcán'],['Del más liviano al más pesado','una pluma','una manzana','una sandía','un auto'],['En el orden del año','febrero','mayo','agosto','noviembre'],['De lo más antiguo a lo más nuevo','los dinosaurios','las pirámides de Egipto','Colón llega a América','la llegada a la Luna'],['Del país con menos habitantes al que tiene más','Uruguay','Argentina','México','India'],['Del más bajo al más alto','la Torre de Pisa','la Estatua de la Libertad','la Torre Eiffel','el Everest'],['En orden alfabético','banana','dado','gato','pelota'],
+    ['De norte a sur','Jujuy','Córdoba','Neuquén','Tierra del Fuego'],['De lo que pasó primero a lo último','la Revolución de Mayo','la Independencia','el Mundial 78','el Mundial de Qatar'],['Del que nació primero al más joven','Gardel','Maradona','Messi','Bizarrap'],['Del Mundial más viejo al más nuevo','Argentina 78','México 86','Italia 90','Qatar 2022']];
+  AR.poses = [['🦩','En una pata, como flamenco'],['🦸','Pose de superhéroe'],['🐒','Como un mono'],['🤖','Robot congelado'],['🧟','Zombi'],['🐸','Rana agachada'],['💃','Pose de tango'],['🥶','Muerto de frío'],['🦁','León rugiendo'],['🏋️','Levantando pesas'],['🧘','Meditando'],['🐧','Pingüino'],['🎅','Papá Noel con la bolsa al hombro'],['🧤','Arquero atajando un penal'],['🌳','Árbol'],['🧉','Cebando un mate'],['🏆','Levantando la Copa'],['😴','Durmiendo la siesta parado']];
+  var T = AR.trivia;
+  AR.trivia = {
+    futbol: { t: '⚽ Fútbol argentino', s: '', q: [
+      ['¿Contra qué selección jugó Argentina la final del Mundial 2022?','Francia','Croacia','Brasil','Alemania'],
+      ['¿En qué club debutó Maradona en primera?','Argentinos Juniors','Boca Juniors','Newell\'s','Independiente'],
+      ['¿Cómo le dicen al estadio de Boca?','La Bombonera','El Monumental','El Cilindro','El Gigante de Arroyito'],
+      ['¿Qué arquero atajó penales decisivos en Qatar 2022?','Dibu Martínez','Franco Armani','Sergio Romero','Gerónimo Rulli'],
+      ['¿A qué selección le hizo Maradona el "gol del siglo"?','Inglaterra','Alemania','Italia','Bélgica'],
+      ['¿Quién dirigía a la Selección campeona en 2022?','Lionel Scaloni','Jorge Sampaoli','Alejandro Sabella','Gerardo Martino'],
+      ['¿Cómo se llama el partido entre Boca y River?','Superclásico','Clásico de Avellaneda','Clásico rosarino','Clásico del Sur'],
+      ['¿Quién hizo dos goles en la final del Mundial 78?','Mario Kempes','Daniel Passarella','Leopoldo Luque','Osvaldo Ardiles'],
+      ['¿En qué ciudad juegan Newell\'s y Rosario Central?','Rosario','Santa Fe','Córdoba','La Plata'],
+      ['¿Cómo es la camiseta de River?','Blanca con una banda roja','Azul con una franja amarilla','Roja entera','A rayas celestes y blancas'],
+      ['¿A qué club le dicen "la Academia"?','Racing','Independiente','San Lorenzo','Huracán'],
+      ['¿Qué número usa Messi en la Selección?','El 10','El 9','El 7','El 30']] },
+    musica: { t: '🎸 Música nacional', s: '', q: [
+      ['¿Quién cantaba "Soy cordobés"?','Rodrigo','La Mona Jiménez','Walter Olmos','Ulises Bueno'],
+      ['¿Qué ritmo canta la Mona Jiménez?','Cuarteto','Chamamé','Tango','Zamba'],
+      ['¿Quién compuso "Mariposa technicolor"?','Fito Páez','Charly García','Andrés Calamaro','León Gieco'],
+      ['¿Qué banda grabó "De música ligera"?','Soda Stereo','Los Fabulosos Cadillacs','Virus','Los Enanitos Verdes'],
+      ['¿Quién cantaba "No me arrepiento de este amor"?','Gilda','Gladys la Bomba Tucumana','Lía Crucet','Soledad'],
+      ['¿Quién escribió "Manuelita"?','María Elena Walsh','Pipo Pescador','Hugo Midón','Piñón Fijo'],
+      ['¿A qué cantante le decían "la Negra"?','Mercedes Sosa','Teresa Parodi','Sandra Mihanovich','Valeria Lynch'],
+      ['¿A quién le decían "el Zorzal Criollo"?','Carlos Gardel','Aníbal Troilo','Roberto Goyeneche','Julio Sosa'],
+      ['¿Qué instrumento es el símbolo del tango?','El bandoneón','El charango','La quena','El bombo legüero'],
+      ['¿Quién compuso "Rasguña las piedras"?','Charly García','Luis Alberto Spinetta','Litto Nebbia','Pappo'],
+      ['¿De qué banda fue cantante el Indio Solari?','Los Redondos','Divididos','La Renga','Los Piojos'],
+      ['¿Qué productor argentino hace las "Music Sessions"?','Bizarrap','Duki','Trueno','Wos'],
+      ['¿Quién canta "Color esperanza"?','Diego Torres','Alejandro Lerner','Abel Pintos','Axel']] },
+    tele: { t: '📺 Tele, cine y personajes', s: '', q: [
+      ['¿Cómo se llama el padre de la familia en "Casados con hijos"?','Pepe Argento','Dardo Fuseneco','Coqui Argento','Tito Laguna'],
+      ['¿Cómo se llama el hermanito de Mafalda?','Guille','Felipe','Manolito','Miguelito'],
+      ['¿Quién creó a Patoruzú?','Dante Quinterno','Quino','García Ferré','Fontanarrosa'],
+      ['¿Quién conduce los famosos almuerzos de la tele?','Mirtha Legrand','Susana Giménez','Moria Casán','Carmen Barbieri'],
+      ['¿Qué película argentina ganó el Oscar en 2010?','El secreto de sus ojos','Relatos salvajes','Nueve reinas','El hijo de la novia'],
+      ['¿Qué personaje de García Ferré tiene un sombrero mágico?','Hijitus','Anteojito','Larguirucho','Pucho'],
+      ['¿Quién escribió el "Martín Fierro"?','José Hernández','Domingo Sarmiento','Jorge Luis Borges','Leopoldo Lugones'],
+      ['¿Quién escribió "Rayuela"?','Julio Cortázar','Jorge Luis Borges','Ernesto Sabato','Adolfo Bioy Casares'],
+      ['¿Quién protagonizaba "Floricienta"?','Florencia Bertotti','Lali Espósito','Natalia Oreiro','Cris Morena'],
+      ['¿Quién conducía "Videomatch"?','Marcelo Tinelli','Guido Kaczka','Jorge Rial','Mario Pergolini'],
+      ['¿Qué actor protagonizó "Nueve reinas" y "El secreto de sus ojos"?','Ricardo Darín','Guillermo Francella','Leonardo Sbaraglia','Diego Peretti'],
+      ['¿Qué odia comer Mafalda?','La sopa','El puré','El pescado','La polenta']] },
+    comidas: { t: '🧉 Comidas y costumbres', s: '', q: [
+      ['¿Con qué se toma el mate?','Con bombilla','Con cuchara','Con sorbete de plástico','Con pajita de papel'],
+      ['¿Qué se come por tradición los días 29?','Ñoquis','Ravioles','Empanadas','Locro'],
+      ['¿Con qué gaseosa se mezcla el fernet?','Con cola','Con lima limón','Con tónica','Con naranja'],
+      ['¿De qué está relleno el alfajor clásico?','Dulce de leche','Crema pastelera','Membrillo','Mermelada de frutilla'],
+      ['¿Qué salsa acompaña al asado?','Chimichurri','Mayonesa','Salsa golf','Mostaza'],
+      ['¿Qué guiso se come en las fechas patrias?','Locro','Guiso de lentejas','Puchero','Estofado'],
+      ['En el truco, ¿cuál es la carta más alta?','El ancho de espadas','El ancho de bastos','El siete de oros','El siete de espadas'],
+      ['¿Cómo se llama la milanesa con jamón, queso y salsa?','Napolitana','A caballo','Suiza','Rellena'],
+      ['¿Qué provincia es famosa por su Malbec?','Mendoza','Córdoba','Entre Ríos','Chubut'],
+      ['¿Cómo se les dice a las medialunas, vigilantes y bolas de fraile?','Facturas','Masas finas','Bizcochos','Tortitas'],
+      ['¿Qué lleva un choripán?','Chorizo y pan','Salchicha y pan','Morcilla y pan','Milanesa y pan'],
+      ['¿Qué se le pone al mate antes del agua?','Yerba','Té','Café','Cacao']] },
+    argentina: T.argentina, navidad: T.navidad, chicos: T.chicos, mundo: T.mundo, cine: T.cine
+  };
+})();
+
+var ORDEN = ['es-AR', 'es-ES', 'pt-BR', 'en-US'].filter(function (k) { return !!LANGS[k]; });
+
+/* id, emoji, suma puntos */
+var JUEGOS = [['mimica','🙈',1],['tararea','🎵',1],['tabu','🤐',1],['imagen','🔍',1],['caja','📦',1],['pelis','🎬',1],['trivia','🧠',1],['vf','⚖️',1],['cats','⏱️',1],['numero','🎯',1],['memo','🃏',1],['refran','💬',1],['distinto','🧐',1],['orden','🔢',1],['estatuas','🗿',0],['quien','👉',0],['prefer','🤔',0]];
+var SEGUNDOS = {mimica:60, tararea:60, tabu:60, cats:30};
+var MEMO = ['🎅','🎄','🎁','⛄','🦌','🔔','⭐','🕯️','🍪','🎈','🐶','🐱','🦁','🐸','🐧','🍕','🍦','⚽','🚀','🌈','🧉','🥟','🏆','🥐'];
+/* [dibujo, cómo se llama, el parecido, cómo se llama] para poder explicar la diferencia al final */
+var PARES = [['🙂','una carita derecha','🙃','una carita cabeza abajo'],['😺','un gato sonriendo','😸','un gato riéndose con los ojos cerrados'],['🌑','una luna oscura','🌚','una luna oscura con cara'],['🕐','un reloj que marca la una','🕑','un reloj que marca las dos'],['🍎','una manzana','🍅','un tomate'],['🐻','un oso','🐨','un koala'],['⭐','una estrella','🌟','una estrella con brillitos'],['🍊','una naranja','🍑','un durazno'],['🌲','un pino','🎄','un árbol de Navidad'],['🔒','un candado cerrado','🔓','un candado abierto'],['🐝','una abeja','🐞','una vaquita de San Antonio'],['🍋','un limón','🍌','una banana'],['🚗','un auto','🚕','un taxi'],['🍪','una galletita','🍩','una dona'],['🐱','un gato','🐯','un tigre'],['🌕','una luna llena','🌝','una luna llena con cara'],['😴','una carita dormida','😪','una carita con sueño'],['🐶','un perro','🐺','un lobo'],['🎈','un globo','🍒','unas cerezas'],['🌻','un girasol','🌼','una flor amarilla']];
+
+/* ---------- estado ---------- */
+var S = {p:[0,0], turno:0, lang:null, u:{}};
+var D = LANGS['es-AR'], U = D.ui;
+var CLAVE = 'nochebuena-en-juego-v2', CLAVE_V1 = 'nochebuena-en-juego-v1';
+function guardar(){ try{ localStorage.setItem(CLAVE, JSON.stringify(S)); }catch(e){} }
+function detectar(){
+  var n = String(navigator.language || 'es').toLowerCase();
+  var l = n.indexOf('pt') === 0 ? 'pt-BR' : n.indexOf('en') === 0 ? 'en-US' : n === 'es-es' ? 'es-ES' : 'es-AR';
+  return LANGS[l] ? l : 'es-AR';
+}
+function cargar(d){
+  var x = d && d.p ? d : null;
+  if(!x){ try{ x = JSON.parse(localStorage.getItem(CLAVE)); }catch(e){} }
+  if(!x){ try{ var v = JSON.parse(localStorage.getItem(CLAVE_V1)); if(v && v.p) x = {p:v.p, turno:v.turno}; }catch(e){} } /* partidas guardadas antes de los idiomas */
+  if(x && x.p){ S.p = x.p; S.turno = x.turno || 0; S.lang = x.lang || null; S.u = x.u || {}; }
+  if(!S.lang || !LANGS[S.lang]) S.lang = detectar();
+  D = LANGS[S.lang]; U = D.ui;
+}
+function t(k, o){ var s = U[k], x; if(o){ for(x in o){ s = s.split('{'+x+'}').join(o[x]); } } return s; }
+function equipo(i){ return D.teams[i]; }
+function usados(k){ return S.u[k] || (S.u[k] = []); }
+
+var $ = function(id){ return document.getElementById(id); };
+var escena = $('juego'), inicio = $('inicio');
+var reloj = null, espera = null, pantalla = 'inicio', L = {}, confirmar = 0;
+
+function parar(){ if(reloj){ clearInterval(reloj); reloj=null; } if(espera){ clearTimeout(espera); espera=null; } }
+function marcador(){
+  $('p0').textContent = S.p[0]; $('p1').textContent = S.p[1];
+  var usaTurno = ['mimica','tararea','tabu','cats','trivia','vf','memo','refran','orden'].indexOf(pantalla) >= 0;
+  var es = document.querySelectorAll('.equipo');
+  for(var i=0;i<es.length;i++){
+    es[i].className = 'equipo' + (usaTurno && i===S.turno ? ' turno' : '');
+    es[i].querySelector('.nombre').textContent = EQ[i].e + ' ' + equipo(i);
+  }
+  $('turnoTxt').textContent = usaTurno ? t('juega', {t: equipo(S.turno)}) : '';
+  guardar();
+}
+function sumar(e,n){ S.p[e] = Math.max(0, S.p[e]+n); marcador(); }
+function pasarTurno(){ S.turno = 1 - S.turno; marcador(); }
+
+/* elige un índice no usado; cuando se agotan, vuelve a empezar */
+function sacar(total, lista){
+  if(lista.length >= total) lista.length = 0;
+  var i; do { i = Math.floor(Math.random()*total); } while(lista.indexOf(i) >= 0);
+  lista.push(i); return i;
+}
+function mezclar(a){ a = a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var x=a[i]; a[i]=a[j]; a[j]=x; } return a; }
+
+var audio = null;
+function bip(f, d){
+  try{
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    var o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = f; o.connect(g); g.connect(audio.destination);
+    g.gain.setValueAtTime(0.15, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + d);
+    o.start(); o.stop(audio.currentTime + d);
+  }catch(e){}
+}
+
+/* Achica la letra base hasta que la pantalla actual entre entera, sea cual sea la resolución del navegador. */
+function ajustar(){
+  var r = document.documentElement, m = document.querySelector('main'), c = pantalla==='inicio' ? inicio : escena;
+  r.style.fontSize = '';
+  if(window.innerWidth <= 700) return; /* en celular vertical se desplaza */
+  var f = parseFloat(getComputedStyle(r).fontSize), n = 0;
+  while(n++ < 80 && f > 8 && (m.scrollHeight > m.clientHeight + 1 || c.scrollHeight > c.clientHeight + 1 || r.scrollWidth > r.clientWidth + 1 || r.scrollHeight > r.clientHeight + 1)){
+    f -= 0.5; r.style.fontSize = f + 'px';
+  }
+}
+window.addEventListener('resize', function(){ ajustar(); });
+window.addEventListener('load', function(){ ajustar(); });
+try{ if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ ajustar(); }); }catch(e){}
+
+function foco(el){ try{ el.focus(); }catch(e){} }
+function mostrar(html){
+  escena.innerHTML = html;
+  ajustar();
+  var b = escena.querySelector('[data-foco]'); if(b) foco(b);
+}
+function volver(){ return '<button class="grande b-suave" data-act="inicio">'+U.menu+'</button>'; }
+
+/* ---------- menú ---------- */
+function pintarInicio(){
+  document.documentElement.lang = S.lang;
+  $('hSobre').textContent = U.sobre; $('hTit').textContent = U.titulo; $('hBaj').textContent = U.bajada;
+  $('btnInicio').textContent = U.menu; $('btnOpc').textContent = U.opciones;
+  var h = '', i, j;
+  for(i=0;i<JUEGOS.length;i++){
+    j = JUEGOS[i];
+    if(!U.g[j[0]]) continue; /* juegos que todavía no están en este idioma */
+    h += '<button class="juego'+(j[2]?'':' extra')+'" data-act="ir" data-j="'+j[0]+'"><span class="emo">'+j[1]+'</span><span class="txt"><span class="tit">'+U.g[j[0]][0]+'</span>'+
+         '<span class="desc">'+U.g[j[0]][1]+'</span><span class="tag">'+(j[2]?U.tagSi:U.tagNo)+'</span></span></button>';
+  }
+  h += '<a class="juego externa" href="https://en-una-nota-six.vercel.app/" target="_blank" rel="noopener"><span class="emo">🎧</span><span class="txt"><span class="tit">En una nota</span>'+
+       '<span class="desc">'+U.notaDesc+'</span><span class="tag">'+U.tagExt+'</span></span></a>';
+  $('hJuegos').innerHTML = h;
+  h = '<button data-act="ganador">'+U.verGan+'</button><button data-act="pantalla">'+U.full+'</button><button data-act="reiniciar" id="btnReiniciar">'+U.nueva+'</button>'+
+      '<span class="aviso">'+U.aviso+'</span>';
+  $('panel').innerHTML = h;
+  h = '';
+  for(i=0;i<ORDEN.length;i++){ h += '<button data-act="idioma" data-l="'+ORDEN[i]+'"'+(ORDEN[i]===S.lang?' class="activo"':'')+'>'+LANGS[ORDEN[i]].nome+'</button>'; }
+  $('hIdiomas').innerHTML = h;
+  confirmar = 0;
+}
+function panel(abrir){ $('panel').hidden = !abrir; $('btnOpc').setAttribute('aria-expanded', abrir ? 'true' : 'false'); if(!abrir && confirmar){ confirmar = 0; $('btnReiniciar').textContent = U.nueva; } }
+function idioma(l){
+  if(!LANGS[l]) return;
+  S.lang = l; S.u = {}; D = LANGS[l]; U = D.ui;
+  pintarInicio(); marcador(); ajustar();
+}
+function ir(p){
+  parar(); pantalla = p;
+  var enInicio = p==='inicio';
+  inicio.hidden = !enInicio; escena.hidden = enInicio; $('btnInicio').hidden = enInicio;
+  marcador(); ajustar();
+  if(SEGUNDOS[p]) turnoListo();
+  if(p==='imagen') imagenNueva();
+  if(p==='pelis') pelisNueva();
+  if(p==='caja') cajaNueva();
+  if(p==='numero') numeroNueva();
+  if(p==='memo') memoNueva();
+  if(p==='refran') refranNueva();
+  if(p==='distinto') distintoNueva();
+  if(p==='orden') ordenNueva();
+  if(p==='estatuas') estatuasNueva();
+  if(p==='trivia') triviaCats();
+  if(p==='vf') vfNueva();
+  if(p==='quien') quienNueva();
+  if(p==='prefer') preferNueva();
+  if(p==='ganador') ganador();
+}
+
+/* ---------- juegos con reloj: mímica, tararear, palabras prohibidas, categorías ---------- */
+function turnoListo(){
+  var nota = pantalla==='cats' ? U.n_cats : U.n_back + ' ' + U['n_'+pantalla] + ' ' + U.n_ctrl;
+  mostrar('<div class="emoG">'+EQ[S.turno].e+'</div><h2>'+t('turnOf',{t:equipo(S.turno)})+'</h2><p class="nota">'+nota+'</p>'+
+    '<button class="grande b-oro" data-act="m-empezar" data-foco>'+t('start',{s:SEGUNDOS[pantalla]})+'</button>');
+}
+function turnoCarta(){
+  var p = pantalla, total = p==='mimica' ? D.mimica.length + (D.mimicaX||[]).length : p==='tararea' ? D.songs.length : p==='tabu' ? D.tabu.length : D.cats.length;
+  var i = sacar(total, usados(p)), x;
+  if(p==='mimica'){ x = i < D.mimica.length ? [MIMICA[i][0], D.mimica[i]] : D.mimicaX[i - D.mimica.length]; $('mEmo').textContent = x[0]; $('mPal').textContent = x[1]; }
+  else if(p==='tararea'){ $('mEmo').textContent = '🎵'; $('mPal').textContent = D.songs[i]; }
+  else if(p==='tabu'){ x = D.tabu[i]; $('mPal').textContent = x[0]; $('mProh').innerHTML = '<span>'+U.sinDecir+':</span><b>'+x.slice(1).join('</b><b>')+'</b>'; }
+  else { $('mPal').textContent = D.cats[i]; }
+  ajustar();
+}
+function turnoEmpezar(){
+  var s = SEGUNDOS[pantalla], cat = pantalla==='cats', emo = pantalla==='mimica' || pantalla==='tararea';
+  L = {t:s, ok:0};
+  mostrar((emo?'<div class="emoG" id="mEmo"></div>':'')+'<div class="palabra" id="mPal"></div>'+(pantalla==='tabu'?'<div class="prohibidas" id="mProh"></div>':'')+
+    '<div class="fila"><button class="grande b-verde" data-act="m-ok" data-foco>'+(cat?'+1':U.got)+'</button>'+(cat?'':'<button class="grande b-suave" data-act="m-pasar">'+U.pass+'</button>')+'</div>'+
+    '<div class="reloj"><i id="mBar"></i></div><div class="seg"><span id="mSeg">'+s+'</span> s · '+U.hits+': <span id="mOk">0</span></div>');
+  turnoCarta(); guardar();
+  reloj = setInterval(function(){
+    L.t--; $('mSeg').textContent = L.t; $('mBar').style.width = (L.t/s*100)+'%';
+    if(L.t<=5 && L.t>0) bip(660,0.12);
+    if(L.t<=0){ parar(); bip(220,0.7); turnoFin(); }
+  },1000);
+}
+function turnoFin(){
+  var e = S.turno, n = L.ok;
+  pasarTurno();
+  mostrar('<h2>'+U.tiempo+'</h2><div class="palabra">+'+n+'</div><p class="nota">'+t('sumo',{t:equipo(e), n:n})+'</p>'+
+    '<div class="fila"><button class="grande b-oro" data-act="ir" data-j="'+pantalla+'" data-foco>'+t('ahora',{t:equipo(S.turno)})+'</button>'+volver()+'</div>');
+}
+
+/* ---------- Imagen misteriosa ---------- */
+var PASOS = [5,7,9,12,16,22,32,0];
+function valor(paso){ return paso<=2 ? 3 : (paso<=5 ? 2 : 1); }
+function botonesAcierto(a, n){
+  return '<button class="grande b-rojo" data-act="'+a+'" data-e="0" data-foco>'+EQ[0].e+' '+t('acerto',{t:equipo(0)})+'</button>'+
+    '<button class="grande b-verde" data-act="'+a+'" data-e="1">'+EQ[1].e+' '+t('acerto',{t:equipo(1)})+'</button>'+
+    '<button class="grande b-suave" data-act="'+n+'">'+U.nadie+'</button>';
+}
+function imagenNueva(){
+  parar();
+  var i = sacar(IMAGEN.length + (D.imagenX||[]).length, usados('imagen'));
+  L = {item: i < IMAGEN.length ? [IMAGEN[i][0], D.imagen[i]] : D.imagenX[i - IMAGEN.length], paso:0, listo:false};
+  guardar();
+  mostrar('<canvas id="lienzo" width="600" height="600"></canvas><div class="vale" id="iVale"></div><div class="palabra" id="iResp" hidden></div>'+
+    '<div class="fila" id="iBot">'+botonesAcierto('i-gana','i-nadie')+'</div>');
+  var src = document.createElement('canvas'); src.width = src.height = 200;
+  var sc = src.getContext('2d');
+  sc.fillStyle = '#ffffff'; sc.fillRect(0,0,200,200);
+  sc.font = '150px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  sc.textAlign = 'center'; sc.textBaseline = 'middle'; sc.fillText(L.item[0],100,110);
+  L.src = src; imagenPintar();
+  reloj = setInterval(function(){
+    if(L.paso < PASOS.length-2){ L.paso++; imagenPintar(); } else { parar(); }
+  }, 3500);
+}
+function imagenPintar(){
+  var cv = $('lienzo'); if(!cv) return;
+  var c = cv.getContext('2d'), n = PASOS[L.paso];
+  if(!n){ c.imageSmoothingEnabled = true; c.drawImage(L.src,0,0,600,600); return; }
+  var tmp = document.createElement('canvas'); tmp.width = tmp.height = n;
+  tmp.getContext('2d').drawImage(L.src,0,0,n,n);
+  c.imageSmoothingEnabled = false; c.drawImage(tmp,0,0,n,n,0,0,600,600);
+  $('iVale').textContent = t('vale', {n: valor(L.paso)});
+}
+function imagenFin(e){
+  if(L.listo) return; L.listo = true; parar();
+  var v = valor(L.paso);
+  L.paso = PASOS.length-1; imagenPintar();
+  if(e>=0){ sumar(e,v); bip(880,0.25); }
+  $('iVale').textContent = e>=0 ? t('punto',{t:equipo(e), n:v}) : U.nadieSaco;
+  $('iResp').textContent = L.item[1]; $('iResp').hidden = false;
+  $('iBot').innerHTML = '<button class="grande b-oro" data-act="ir" data-j="imagen">'+U.sigImg+'</button>'+volver();
+  ajustar(); foco($('iBot').firstChild);
+}
+
+/* ---------- La caja: se arriesga a ciegas y después con pistas; cada pista baja un punto ---------- */
+function cajaValor(){ return Math.max(1, 6 - L.k); }
+function cajaEstado(){ $('cVale').textContent = t('cajaVale', {n: cajaValor(), k: L.k, m: L.x.length - 2}); }
+function cajaNueva(){
+  L = {x: D.caja[sacar(D.caja.length, usados('caja'))], k:0, listo:false}; guardar();
+  mostrar('<div class="emoG" id="cEmo">📦</div><h2 id="cTit">'+U.cajaLead+'</h2><ol class="pistas" id="cPistas"></ol><div class="vale" id="cVale"></div>'+
+    '<div class="fila" id="cBot"><button class="grande b-oro" data-act="c-pista" id="cMas" data-foco>'+U.otraPista+'</button>'+botonesAcierto('c-gana','c-nadie').replace(' data-foco','')+'</div>');
+  cajaEstado();
+}
+function cajaPista(){
+  if(L.listo || L.k >= L.x.length - 2) return;
+  L.k++;
+  var li = document.createElement('li');
+  li.innerHTML = '<b>'+t('pista',{k:L.k})+'</b>' + L.x[L.k + 1];
+  $('cPistas').appendChild(li);
+  if(L.k >= L.x.length - 2) $('cMas').hidden = true;
+  cajaEstado(); ajustar();
+}
+function cajaFin(e){
+  if(L.listo) return; L.listo = true;
+  var v = cajaValor();
+  if(e>=0){ sumar(e,v); bip(880,0.25); }
+  $('cEmo').textContent = L.x[0]; $('cTit').textContent = L.x[1]; $('cTit').className = 'grad';
+  $('cVale').textContent = e>=0 ? t('punto',{t:equipo(e), n:v}) : U.nadieSaco;
+  $('cBot').innerHTML = '<button class="grande b-oro" data-act="ir" data-j="caja">'+U.sigCaja+'</button>'+volver();
+  ajustar(); foco($('cBot').firstChild);
+}
+
+/* ---------- El número justo ---------- */
+function numeroNueva(){
+  L = {x: D.numero[sacar(D.numero.length, usados('numero'))], listo:false}; guardar();
+  mostrar('<p class="nota">'+U.numNota+'</p><div class="preg">'+L.x[0]+'</div><div class="palabra" id="nResp" hidden>'+L.x[1]+'</div><div class="vale" id="nVale"></div>'+
+    '<div class="fila" id="nBot"><button class="grande b-oro" data-act="n-ver" data-foco>'+U.verResp+'</button></div>');
+}
+function numeroVer(){
+  $('nResp').hidden = false;
+  $('nBot').innerHTML = '<button class="grande b-rojo" data-act="n-gana" data-e="0">'+EQ[0].e+' '+t('cerca',{t:equipo(0)})+'</button>'+
+    '<button class="grande b-verde" data-act="n-gana" data-e="1">'+EQ[1].e+' '+t('cerca',{t:equipo(1)})+'</button><button class="grande b-suave" data-act="n-gana" data-e="2">'+U.empateBtn+'</button>';
+  ajustar(); foco($('nBot').firstChild);
+}
+function numeroFin(e){
+  if(L.listo) return; L.listo = true;
+  if(e===2){ sumar(0,1); sumar(1,1); } else { sumar(e,2); }
+  bip(880,0.25);
+  $('nVale').textContent = e===2 ? U.empateTxt : t('punto',{t:equipo(e), n:2});
+  $('nBot').innerHTML = '<button class="grande b-oro" data-act="ir" data-j="numero">'+U.sigPreg+'</button>'+volver();
+  ajustar(); foco($('nBot').firstChild);
+}
+
+/* ---------- Completá el refrán y Ordenalo: por turnos, el que maneja el control dice si estuvo bien ---------- */
+function refranNueva(){
+  L = {x: D.refran[sacar(D.refran.length, usados('refran'))], listo:false}; guardar();
+  mostrar('<p class="nota">'+EQ[S.turno].e+' '+t('responde',{t:equipo(S.turno)})+'</p><div class="frase">'+L.x[0]+' <em id="rFin">…</em></div><div class="vale" id="rVale"></div>'+
+    '<div class="fila" id="rBot"><button class="grande b-oro" data-act="r-ver" data-foco>'+U.verResp+'</button></div>');
+}
+function juicio(caja, bien, mal){
+  $(caja).innerHTML = '<button class="grande b-verde" data-act="j-fin" data-v="1">'+bien+'</button><button class="grande b-suave" data-act="j-fin" data-v="0">'+mal+'</button>';
+  ajustar(); foco($(caja).firstChild);
+}
+function refranVer(){ $('rFin').textContent = L.x[1]; L.caja = 'rBot'; L.pts = 1; L.sig = U.sigRefran; juicio('rBot', U.loDijo, U.noLoDijo); }
+function ordenNueva(){
+  var x = D.orden[sacar(D.orden.length, usados('orden'))], ops = mezclar(x.slice(1)), h = '', i;
+  L = {x:x, listo:false}; guardar();
+  for(i=0;i<ops.length;i++){ h += '<div><b>'+'ABCD'.charAt(i)+'</b>'+ops[i]+'</div>'; }
+  mostrar('<p class="nota">'+EQ[S.turno].e+' '+t('responde',{t:equipo(S.turno)})+' · '+U.ordenNota+'</p><h2>'+x[0]+'</h2><div class="orden" id="oLista">'+h+'</div><div class="vale" id="oVale"></div>'+
+    '<div class="fila" id="oBot"><button class="grande b-oro" data-act="o-ver" data-foco>'+U.ordenVer+'</button></div>');
+}
+function ordenVer(){
+  var h = '', i;
+  for(i=1;i<L.x.length;i++){ h += '<div><b>'+i+'</b>'+L.x[i]+'</div>'; }
+  $('oLista').innerHTML = h; $('oLista').className = 'orden bien';
+  L.caja = 'oBot'; L.pts = 2; L.sig = U.sigPreg; juicio('oBot', U.ordenBien, U.ordenMal);
+}
+function juicioFin(v){
+  if(L.listo) return; L.listo = true;
+  if(v){ sumar(S.turno, L.pts); bip(880,0.25); } else { bip(200,0.4); }
+  pasarTurno();
+  $(L.caja).innerHTML = '<button class="grande b-oro" data-act="ir" data-j="'+pantalla+'">'+t('sigue',{t:equipo(S.turno)})+'</button>'+volver();
+  ajustar(); foco($(L.caja).firstChild);
+}
+
+/* ---------- Encontrá al distinto ---------- */
+function distintoNueva(){
+  var par = PARES[sacar(PARES.length, usados('distinto'))], n = 40, cual = Math.floor(Math.random()*n), h = '', i;
+  var comun = [par[0], par[1]], raro = [par[2], par[3]], x;
+  if(Math.random() < 0.5){ x = comun; comun = raro; raro = x; }
+  L = {comun:comun, raro:raro, listo:false}; guardar();
+  for(i=0;i<n;i++){ h += '<span'+(i===cual?' id="dCual"':'')+'>'+(i===cual?raro[0]:comun[0])+'</span>'; }
+  mostrar('<p class="nota" id="dNota">'+U.distNota+'</p><div class="grilla" id="dG">'+h+'</div><div class="compara" id="dCmp" hidden></div><div class="vale" id="dVale"></div><div class="fila" id="dBot">'+botonesAcierto('d-gana','d-nadie')+'</div>');
+}
+function distintoFin(e){
+  if(L.listo) return; L.listo = true;
+  /* al responder: se apagan los demás, se marca el distinto y se explica en grande en qué se diferencian */
+  $('dCual').className = 'hit'; $('dG').className = 'grilla fin'; $('dNota').hidden = true;
+  $('dCmp').innerHTML = '<div><span>'+L.comun[0]+'</span><b>'+U.losDemas+'</b>'+L.comun[1]+'</div><div class="dif"><span>'+L.raro[0]+'</span><b>'+U.elDistinto+'</b>'+L.raro[1]+'</div>';
+  $('dCmp').hidden = false;
+  if(e>=0){ sumar(e,1); bip(880,0.25); }
+  $('dVale').textContent = e>=0 ? t('punto',{t:equipo(e), n:1}) : U.nadieSaco;
+  $('dBot').innerHTML = '<button class="grande b-oro" data-act="ir" data-j="distinto">'+U.sigDist+'</button>'+volver();
+  ajustar(); foco($('dBot').firstChild);
+}
+
+/* ---------- Memotest: 10 parejas, por turnos; el que acierta sigue ---------- */
+function memoNueva(){
+  var cartas = mezclar(MEMO).slice(0,10), h = '', i;
+  cartas = mezclar(cartas.concat(cartas));
+  L = {cartas:cartas, abiertas:[], hechas:0, bloqueo:false};
+  for(i=0;i<cartas.length;i++){ h += '<button data-act="mm" data-i="'+i+'"'+(i===0?' data-foco':'')+'>?</button>'; }
+  mostrar('<p class="nota">'+U.memoNota+'</p><div class="memo" id="mmG">'+h+'</div>');
+}
+function memoCarta(b){
+  var i = +b.getAttribute('data-i');
+  if(L.bloqueo || b.className) return;
+  b.textContent = L.cartas[i]; b.className = 'abierta'; L.abiertas.push(b);
+  if(L.abiertas.length < 2) return;
+  var a = L.abiertas[0], c = L.abiertas[1]; L.abiertas = [];
+  if(a.textContent === c.textContent){
+    a.className = c.className = 'ok'; L.hechas++; sumar(S.turno,1); bip(880,0.2);
+    if(L.hechas >= L.cartas.length/2){
+      mostrar('<div class="copa">🃏</div><h2>'+U.memoFin+'</h2><div class="fila"><button class="grande b-oro" data-act="ir" data-j="memo" data-foco>'+U.memoOtra+'</button>'+volver()+'</div>');
+    }
+    return;
+  }
+  L.bloqueo = true; bip(200,0.25);
+  espera = setTimeout(function(){
+    espera = null; a.textContent = c.textContent = '?'; a.className = c.className = '';
+    L.bloqueo = false; pasarTurno();
+  }, 1400);
+}
+
+/* ---------- Estatuas: sin puntos. Suena un ritmo, se corta y sale una pose ---------- */
+var RITMO = [392,494,587,494,440,523,659,523];
+function estatuasNueva(){
+  parar(); L = {on:false, paso:0};
+  mostrar('<div class="emoG" id="eEmo">🕺</div><h2 id="eTit">'+U.g.estatuas[0]+'</h2><div class="palabra" id="ePose" hidden></div><p class="nota" id="eNota">'+U.estNota+'</p>'+
+    '<div class="fila"><button class="grande b-oro" data-act="e-start" id="eBtn" data-foco>'+U.estStart+'</button>'+volver()+'</div>');
+}
+function estatuasFase(baila){
+  parar();
+  if(!L.on || pantalla !== 'estatuas') return;
+  $('eNota').hidden = true;
+  if(baila){
+    $('eEmo').textContent = '💃'; $('eTit').textContent = U.bailar; $('ePose').hidden = true;
+    reloj = setInterval(function(){ bip(RITMO[L.paso++ % RITMO.length], 0.18); }, 230);
+    espera = setTimeout(function(){ espera = null; estatuasFase(false); }, 5000 + Math.random()*7000);
+  } else {
+    var pose = D.poses[sacar(D.poses.length, usados('poses'))];
+    $('eEmo').textContent = pose[0]; $('eTit').textContent = U.estatua; $('ePose').textContent = pose[1]; $('ePose').hidden = false;
+    bip(196,0.6);
+    espera = setTimeout(function(){ espera = null; estatuasFase(true); }, 5500);
+  }
+  ajustar();
+}
+function estatuasBoton(){
+  if(L.on){ estatuasNueva(); return; }
+  L.on = true; $('eBtn').textContent = U.estStop; estatuasFase(true);
+}
+
+/* ---------- Películas en emojis ---------- */
+function pelisNueva(){
+  L = {i: sacar(PELIS.length, usados('pelis')), listo:false}; guardar();
+  mostrar('<p class="nota">'+U.pelisNota+'</p><div class="emoG">'+PELIS[L.i][0]+'</div>'+
+    '<div class="palabra" id="pResp" hidden></div><div class="vale" id="pVale"></div>'+
+    '<div class="fila" id="pBot">'+botonesAcierto('p-gana','p-nadie')+'</div>');
+}
+function pelisFin(e){
+  if(L.listo) return; L.listo = true;
+  if(e>=0){ sumar(e,2); bip(880,0.25); }
+  $('pVale').textContent = e>=0 ? t('punto',{t:equipo(e), n:2}) : U.nadieSaco;
+  $('pResp').textContent = D.pelis[L.i]; $('pResp').hidden = false;
+  $('pBot').innerHTML = '<button class="grande b-oro" data-act="ir" data-j="pelis">'+U.sigPeli+'</button>'+volver();
+  ajustar(); foco($('pBot').firstChild);
+}
+
+/* ---------- Trivia ---------- */
+function triviaCats(){
+  var h = '<h2>'+EQ[S.turno].e+' '+t('elige',{t:equipo(S.turno)})+'</h2><div class="cats">', k, primero = true;
+  for(k in D.trivia){ h += '<button data-act="t-cat" data-k="'+k+'"'+(primero?' data-foco':'')+'>'+D.trivia[k].t+'<small>'+(D.trivia[k].s||'&nbsp;')+'</small></button>'; primero=false; }
+  h += '<button data-act="t-cat" data-k="azar">🎲 '+U.sorpresa+'<small>'+U.sorpresaSub+'</small></button></div>';
+  mostrar(h);
+}
+function triviaPregunta(k){
+  if(k==='azar'){ var ks = Object.keys(D.trivia); k = ks[Math.floor(Math.random()*ks.length)]; }
+  var q = D.trivia[k].q[sacar(D.trivia[k].q.length, usados('t-'+k))];
+  var ops = mezclar(q.slice(1));
+  L = {bien:q[1], hecho:false}; guardar();
+  var h = '<p class="nota">'+D.trivia[k].t+' · '+t('responde',{t:equipo(S.turno)})+'</p><div class="preg">'+q[0]+'</div><div class="ops">';
+  for(var i=0;i<ops.length;i++){ h += '<button data-act="t-resp"'+(i===0?' data-foco':'')+'>'+ops[i]+'</button>'; }
+  mostrar(h+'</div><div class="fila" id="tSig"></div>');
+}
+function triviaResp(btn){
+  if(L.hecho) return; L.hecho = true;
+  var ok = btn.textContent === L.bien, bs = escena.querySelectorAll('.ops button');
+  for(var i=0;i<bs.length;i++){ if(bs[i].textContent===L.bien) bs[i].className='bien'; }
+  if(ok){ sumar(S.turno,1); bip(880,0.25); } else { btn.className='mal'; bip(200,0.4); }
+  var e = S.turno; pasarTurno();
+  $('tSig').innerHTML = '<span class="vale">'+(ok ? t('correcto',{t:equipo(e)}) : U.noEra)+'</span>'+
+    '<button class="grande b-oro" data-act="ir" data-j="trivia">'+t('sigue',{t:equipo(S.turno)})+'</button>';
+  ajustar(); foco($('tSig').lastChild);
+}
+
+/* ---------- Verdadero o falso ---------- */
+function vfNueva(){
+  L = {q: D.vf[sacar(D.vf.length, usados('vf'))], hecho:false}; guardar();
+  mostrar('<p class="nota">'+EQ[S.turno].e+' '+t('responde',{t:equipo(S.turno)})+'</p><div class="preg">'+L.q[0]+'</div>'+
+    '<div class="fila" id="vBot"><button class="grande b-verde" data-act="v-resp" data-v="1" data-foco>'+U.verdadero+'</button><button class="grande b-rojo" data-act="v-resp" data-v="0">'+U.falso+'</button></div>'+
+    '<div class="vale" id="vExp"></div>');
+}
+function vfResp(v){
+  if(L.hecho) return; L.hecho = true;
+  var ok = (v===1) === L.q[1], e = S.turno;
+  if(ok){ sumar(S.turno,1); bip(880,0.25); } else { bip(200,0.4); }
+  pasarTurno();
+  $('vExp').textContent = (ok ? t('correcto',{t:equipo(e)})+' ' : U.noEraCorto) + (L.q[1] ? U.esV : U.esF) + L.q[2];
+  $('vBot').innerHTML = '<button class="grande b-oro" data-act="ir" data-j="vf">'+t('sigue',{t:equipo(S.turno)})+'</button>'+volver();
+  ajustar(); foco($('vBot').firstChild);
+}
+
+/* ---------- Sin puntos: ¿quién es más capaz? y ¿qué preferirías? ---------- */
+function quienNueva(){
+  parar();
+  var f = D.quien[sacar(D.quien.length, usados('quien'))]; guardar();
+  L = {fin: U.senalen};
+  mostrar('<p class="nota">'+U.quienLead+'</p><div class="frase"><em>'+f+'</em>?</div>'+
+    '<div class="cuenta" id="qCuenta" hidden></div>'+
+    '<div class="fila"><button class="grande b-oro" data-act="q-cuenta" data-foco>'+U.contar+'</button><button class="grande b-suave" data-act="ir" data-j="quien">'+U.otra+'</button></div>');
+}
+function preferNueva(){
+  parar();
+  var x = D.prefer[sacar(D.prefer.length, usados('prefer'))]; guardar();
+  L = {fin: U.voten};
+  mostrar('<h2>'+U.preferLead+'</h2><div class="duelo"><div class="opc">'+x[0]+'</div><span class="o">'+U.o+'</span><div class="opc">'+x[1]+'</div></div>'+
+    '<p class="nota">'+U.preferNota+'</p><div class="cuenta" id="qCuenta" hidden></div>'+
+    '<div class="fila"><button class="grande b-oro" data-act="q-cuenta" data-foco>'+U.contar+'</button><button class="grande b-suave" data-act="ir" data-j="prefer">'+U.otraPreg+'</button></div>');
+}
+function cuentaAtras(){
+  parar(); var n = 3, c = $('qCuenta'); c.hidden = false; c.textContent = L.fin; ajustar(); c.textContent = n; bip(520,0.15);
+  reloj = setInterval(function(){
+    n--;
+    if(n>0){ c.textContent = n; bip(520,0.15); }
+    else { parar(); c.textContent = L.fin; bip(880,0.5); }
+  },900);
+}
+
+/* ---------- Ganador ---------- */
+function ganador(){
+  var a = S.p[0], b = S.p[1], h;
+  if(a===b){ h = '<div class="copa">🤝</div><h2>'+t('empate',{n:a})+'</h2><p class="nota">'+U.empateNota+'</p>'; }
+  else { var g = a>b?0:1; h = '<div class="copa">🏆</div><h2>'+EQ[g].e+' '+t('gana',{t:equipo(g)})+'</h2><div class="palabra">'+t('a',{a:Math.max(a,b), b:Math.min(a,b)})+'</div>'; bip(660,0.2); }
+  mostrar(h+'<div class="fila"><button class="grande b-oro" data-act="inicio" data-foco>'+U.seguir+'</button></div>');
+}
+
+/* ---------- clics ---------- */
+document.addEventListener('click', function(ev){
+  var b = ev.target.closest ? ev.target.closest('[data-act]') : null;
+  if(!b){ if(!$('panel').hidden && !(ev.target.closest && ev.target.closest('#panel'))) panel(false); return; }
+  var a = b.getAttribute('data-act'), e = +b.getAttribute('data-e');
+  if(a==='opciones'){ panel($('panel').hidden); return; }
+  if(a!=='reiniciar' && a!=='mas' && a!=='menos') panel(false);
+  if(a!=='reiniciar' && confirmar){ confirmar = 0; if($('btnReiniciar')) $('btnReiniciar').textContent = U.nueva; }
+  if(a==='ir') ir(b.getAttribute('data-j'));
+  else if(a==='inicio') ir('inicio');
+  else if(a==='ganador') ir('ganador');
+  else if(a==='idioma') idioma(b.getAttribute('data-l'));
+  else if(a==='mas') sumar(e,1);
+  else if(a==='menos') sumar(e,-1);
+  else if(a==='pantalla'){ try{ var d=document; if(d.fullscreenElement){ d.exitFullscreen(); } else { var p=d.documentElement.requestFullscreen(); if(p&&p.catch) p.catch(function(){}); } }catch(x){} }
+  else if(a==='reiniciar'){
+    if(!confirmar){ confirmar = 1; b.textContent = U.nuevaConf; }
+    else { confirmar = 0; S.p=[0,0]; S.turno=0; b.textContent = U.nueva; marcador(); panel(false); }
+  }
+  else if(a==='m-empezar') turnoEmpezar();
+  else if(a==='m-ok'){ L.ok++; $('mOk').textContent = L.ok; sumar(S.turno,1); bip(880,0.15); if(pantalla!=='cats') turnoCarta(); }
+  else if(a==='m-pasar') turnoCarta();
+  else if(a==='i-gana') imagenFin(e);
+  else if(a==='i-nadie') imagenFin(-1);
+  else if(a==='c-pista') cajaPista();
+  else if(a==='c-gana') cajaFin(e);
+  else if(a==='c-nadie') cajaFin(-1);
+  else if(a==='n-ver') numeroVer();
+  else if(a==='n-gana') numeroFin(e);
+  else if(a==='r-ver') refranVer();
+  else if(a==='o-ver') ordenVer();
+  else if(a==='j-fin') juicioFin(+b.getAttribute('data-v'));
+  else if(a==='d-gana') distintoFin(e);
+  else if(a==='d-nadie') distintoFin(-1);
+  else if(a==='mm') memoCarta(b);
+  else if(a==='e-start') estatuasBoton();
+  else if(a==='p-gana') pelisFin(e);
+  else if(a==='p-nadie') pelisFin(-1);
+  else if(a==='t-cat') triviaPregunta(b.getAttribute('data-k'));
+  else if(a==='t-resp') triviaResp(b);
+  else if(a==='v-resp') vfResp(+b.getAttribute('data-v'));
+  else if(a==='q-cuenta') cuentaAtras();
+});
+
+function arrancar(d){ cargar(d); pintarInicio(); marcador(); ajustar(); }
+var hot = window.claude && window.claude.hot;
+if(hot && hot.snapshot){ try{ hot.snapshot(function(){ return S; }); }catch(e){} }
+if(hot && hot.ready){ hot.ready(arrancar); } else { arrancar(hot && hot.data || {}); }
+</script>
+</body>
+</html>
