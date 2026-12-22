@@ -116,6 +116,10 @@ canvas#lienzo{width:42vh;height:42vh;max-width:80vw;max-height:80vw;border-radiu
 .preg{font-family:var(--display);font-weight:600;font-size:2.5rem;max-width:56rem;line-height:1.12}
 .ops{display:grid;grid-template-columns:1fr 1fr;gap:1rem;width:100%;max-width:60rem}
 .ops button{font-size:1.6rem;padding:1.2rem 1.6rem;background:var(--carta);text-align:left;border-radius:1.6rem}
+.pct{font-family:var(--display);font-weight:600;font-size:5.5rem;line-height:1;color:var(--oro);font-variant-numeric:tabular-nums}
+.barra-pct{position:relative;width:70%;height:1.2rem;background:var(--pino);border-radius:1rem;margin:0.6rem 0}
+.barra-pct i{position:absolute;top:-0.5rem;width:0.6rem;height:2.2rem;margin-left:-0.3rem;border-radius:0.3rem;background:var(--oro)}
+.barra-pct i.real{background:var(--verde);box-shadow:0 0 0 0.2rem var(--noche)}
 .ops.una{grid-template-columns:1fr;max-width:66rem}
 .ops button.bien{background:#1f8a5c;border-color:var(--papel)} .ops button.mal{background:#c23b2e}
 .frase{font-family:var(--display);font-weight:600;font-size:3.6rem;line-height:1.12;max-width:54rem}
@@ -406,6 +410,7 @@ if (PACKS['en-US']) LANGS['en-US'] = PACKS['en-US'];
   G.apuesta = ['La apuesta', 'Ven solo la categoría y apuestan de 1 a 5 puntos. Si aciertan los ganan; si no, los pierden.'];
   G.mejor = ['La mejor respuesta', 'Sale una consigna disparatada. Uno de cada equipo contesta en voz alta y el resto vota la que más le gustó.'];
   G.verso = ['¿Cuál es el verso?', 'Tres datos insólitos y uno es inventado. El equipo tiene que descubrir la mentira.'];
+  G.porcentaje = ['¿Qué porcentaje?', 'Un equipo arriesga un porcentaje y el otro dice si el real es más o menos. Datos de Wikipedia.'];
   G.estatuas = ['Estatuas', 'Cuando suena la música, todos bailan. Cuando se corta, quietos con la pose que sale.'];
   var X = AR.ui;
   X.numNota = 'Cada equipo dice un número. Gana el que queda más cerca.'; X.verResp = 'Mostrar la respuesta'; X.cerca = 'Más cerca: {t}';
@@ -441,6 +446,20 @@ if (PACKS['en-US']) LANGS['en-US'] = PACKS['en-US'];
     ['La costumbre del árbol de Navidad se popularizó desde Alemania','El reno Rodolfo nació en la publicidad de una tienda','Papá Noel se vistió de rojo desde el principio','en los dibujos antiguos aparecía de verde, azul o marrón.'],
     ['Los delfines duermen con medio cerebro despierto','Las nutrias de mar se agarran de la mano para dormir','Los perros ven en blanco y negro','ven colores, sobre todo azules y amarillos.'],
     ['Hay más estrellas en el universo que granos de arena en todas las playas','Un rayo es varias veces más caliente que la superficie del Sol','La Tierra es el planeta más grande del sistema solar','el más grande es Júpiter.']];
+  X.pctNota = 'Pónganse de acuerdo en un porcentaje y márquenlo con los botones.'; X.pctListo = 'Esa es la respuesta'; X.pctOtro = '{t}: ¿el real es más o es menos?';
+  X.pctMas = 'Es más'; X.pctMenos = 'Es menos'; X.pctReal = 'El real: {n} %'; X.pctCerca = '{t} quedó a 5 o menos: +2.'; X.pctDir = '{t} acertó el más o menos: +1.'; X.pctNadie = 'Nadie suma.'; X.pctFuente = 'Fuente: Wikipedia';
+  /* [pregunta, porcentaje]. Todos los valores salen de Wikipedia (artículos Earth, Ocean, Pacific Ocean, Water distribution on Earth, Water resources,
+     Atmosphere of Earth, Handedness, Northern Hemisphere, Asia, Eurasia, North America, Body water y la lista de continentes por población), redondeados al entero. */
+  AR.porcentaje = [['¿Qué porcentaje de la superficie de la Tierra está cubierta por océanos?',71],['¿Qué porcentaje del agua del planeta es agua dulce?',3],
+    ['Del agua dulce del planeta, ¿qué porcentaje está congelada en hielos y glaciares?',69],['¿Qué porcentaje de las personas es zurda?',10],
+    ['¿Qué porcentaje del aire es nitrógeno?',78],['¿Qué porcentaje del aire es oxígeno?',21],
+    ['¿Qué porcentaje de la población mundial vive en el hemisferio norte?',87],['¿Qué porcentaje de las tierras del planeta está en el hemisferio norte?',68],
+    ['¿Qué porcentaje de la población mundial vive en Asia?',59],['¿Qué porcentaje de las tierras del planeta ocupa Asia?',30],
+    ['¿Qué porcentaje de la población mundial vive en África?',18],['¿Qué porcentaje de la población mundial vive en Europa?',9],
+    ['¿Qué porcentaje de la población mundial vive en Sudamérica?',6],['¿Qué porcentaje del cuerpo de un hombre adulto es agua?',60],
+    ['¿Qué porcentaje de la superficie de la Tierra ocupa el océano Pacífico?',32],['¿Qué porcentaje del agua de los océanos está en el Pacífico?',50],
+    ['¿Qué porcentaje de las tierras del planeta es cultivable?',11],['Si el padre y la madre son zurdos, ¿qué probabilidad hay de que el hijo sea zurdo?',26],
+    ['¿Qué porcentaje de las tierras del planeta ocupa América del Norte?',17],['¿Qué porcentaje de la población mundial vive en Eurasia?',70]];
   X.estStart = 'Empezar'; X.estStop = 'Parar'; X.bailar = '¡A bailar!'; X.estatua = '¡Estatua!';
   AR.numero = [['¿Cuántas teclas tiene un piano?','88'],['¿Cuántos huesos tiene un adulto?','206'],['¿Cuántos minutos tiene un día?','1.440'],['¿Cuántas patas suman tres arañas y un pato?','26'],['¿Cuántas casillas tiene un tablero de ajedrez?','64'],['¿En qué año llegó el hombre a la Luna?','1969'],['¿Cuántos segundos tiene una hora?','3.600'],['¿Cuántos metros mide la Torre Eiffel?','330'],['¿Cuántas letras tiene el abecedario español?','27'],['¿Cuántas semanas tiene un año?','52'],['¿Cuántos kilómetros se corren en una maratón?','42'],['¿Cuánto suman todos los puntos de un dado?','21'],['¿Cuántos dedos suman, entre manos y pies, cinco personas?','100'],['¿Cuántos jugadores hay en la cancha cuando empieza un partido de fútbol?','22'],['¿Cuántos dientes tiene un adulto, contando las muelas de juicio?','32'],['¿Cuántos días tiene un año bisiesto?','366'],['¿Cuántos lados suman un hexágono y un octógono?','14'],['¿En qué año se hundió el Titanic?','1912'],
     ['¿Cuántos metros mide el Obelisco?','67,5'],['¿En qué año fue la Revolución de Mayo?','1810'],['¿Cuántos metros de altura tiene el Aconcagua?','6.961'],['¿Cuántos goles hizo Messi en el Mundial de Qatar?','7'],['¿Cuántas cartas se usan para jugar al truco?','40'],['¿En qué año se declaró la Independencia?','1816'],['¿Cuántos kilómetros tiene, más o menos, la Ruta 40?','5.200'],['¿A cuántos puntos se juega un truco largo?','30'],['¿En qué año nació Maradona?','1960'],['¿Cuántas provincias tiene Argentina?','23']];
@@ -512,7 +531,7 @@ if (PACKS['en-US']) LANGS['en-US'] = PACKS['en-US'];
 var ORDEN = ['es-AR', 'es-ES', 'pt-BR', 'en-US'].filter(function (k) { return !!LANGS[k]; });
 
 /* id, emoji, suma puntos */
-var JUEGOS = [['show','📺',1],['mimica','🙈',1],['tararea','🎵',1],['tabu','🤐',1],['imagen','🔍',1],['caja','📦',1],['pelis','🎬',1],['trivia','🧠',1],['vf','⚖️',1],['cats','⏱️',1],['mejor','😂',1],['verso','🤥',1],['bomba','💣',1],['apuesta','🎰',1],['numero','🎯',1],['memo','🃏',1],['refran','💬',1],['distinto','🧐',1],['orden','🔢',1],['estatuas','🗿',0],['quien','👉',0],['prefer','🤔',0]];
+var JUEGOS = [['show','📺',1],['mimica','🙈',1],['tararea','🎵',1],['tabu','🤐',1],['imagen','🔍',1],['caja','📦',1],['pelis','🎬',1],['trivia','🧠',1],['vf','⚖️',1],['cats','⏱️',1],['mejor','😂',1],['verso','🤥',1],['porcentaje','📊',1],['bomba','💣',1],['apuesta','🎰',1],['numero','🎯',1],['memo','🃏',1],['refran','💬',1],['distinto','🧐',1],['orden','🔢',1],['estatuas','🗿',0],['quien','👉',0],['prefer','🤔',0]];
 var SEGUNDOS = {mimica:60, tararea:60, tabu:60, cats:30};
 var MEMO = ['🎅','🎄','🎁','⛄','🦌','🔔','⭐','🕯️','🍪','🎈','🐶','🐱','🦁','🐸','🐧','🍕','🍦','⚽','🚀','🌈','🧉','🥟','🏆','🥐'];
 /* [dibujo, cómo se llama, el parecido, cómo se llama] para poder explicar la diferencia al final */
@@ -549,7 +568,7 @@ var JUGADAS = {mimica:2, tararea:2, tabu:2, cats:2, memo:1, bomba:3}; /* cuánta
 function parar(){ if(reloj){ clearInterval(reloj); reloj=null; } if(espera){ clearTimeout(espera); espera=null; } }
 function marcador(){
   $('p0').textContent = S.p[0]; $('p1').textContent = S.p[1];
-  var usaTurno = ['mimica','tararea','tabu','cats','trivia','vf','memo','refran','orden','bomba','apuesta','verso'].indexOf(pantalla) >= 0;
+  var usaTurno = ['mimica','tararea','tabu','cats','trivia','vf','memo','refran','orden','bomba','apuesta','verso','porcentaje'].indexOf(pantalla) >= 0;
   var es = document.querySelectorAll('.equipo');
   for(var i=0;i<es.length;i++){
     es[i].className = 'equipo' + (usaTurno && i===S.turno ? ' turno' : '');
@@ -693,6 +712,7 @@ function ir(p){
   if(p==='bomba') bombaNueva();
   if(p==='mejor') mejorNueva();
   if(p==='verso') versoNueva();
+  if(p==='porcentaje') pctNueva();
   if(p==='apuesta') apuestaNueva();
   if(p==='numero') numeroNueva();
   if(p==='memo') memoNueva();
@@ -1061,6 +1081,42 @@ function versoResp(btn){
   ajustar(); foco($('veBot').firstChild);
 }
 
+/* ---------- ¿Qué porcentaje?: un equipo arriesga, el otro dice más o menos ---------- */
+function pctPintar(){
+  $('pcNum').textContent = L.n + ' %'; $('pcMarca').style.left = L.n + '%';
+}
+function pctNueva(){
+  L = {x: D.porcentaje[sacar(D.porcentaje.length, usados('porcentaje'))], n:50, paso:0}; guardar();
+  mostrar('<p class="nota" id="pcNota">'+EQ[S.turno].e+' '+t('responde',{t:equipo(S.turno)})+' · '+U.pctNota+'</p><div class="preg">'+L.x[0]+'</div>'+
+    '<div class="pct" id="pcNum"></div><div class="barra-pct"><i id="pcMarca"></i><i id="pcReal" class="real" hidden></i></div><div class="vale" id="pcVale"></div>'+
+    '<div class="fila" id="pcBot"><button class="grande b-suave" data-act="pc-adj" data-n="-10">−10</button><button class="grande b-suave" data-act="pc-adj" data-n="-1">−1</button>'+
+    '<button class="grande b-suave" data-act="pc-adj" data-n="1">+1</button><button class="grande b-suave" data-act="pc-adj" data-n="10" data-foco>+10</button>'+
+    '<button class="grande b-oro" data-act="pc-listo">'+U.pctListo+'</button></div>');
+  pctPintar();
+}
+function pctAjustar(n){ if(L.paso !== 0) return; L.n = Math.max(0, Math.min(100, L.n + n)); pctPintar(); }
+function pctListo(){
+  if(L.paso !== 0) return; L.paso = 1;
+  var otro = 1 - S.turno;
+  $('pcNota').textContent = EQ[otro].e + ' ' + t('pctOtro',{t:equipo(otro)});
+  $('pcBot').innerHTML = '<button class="grande b-verde" data-act="pc-dir" data-v="1">'+U.pctMas+'</button><button class="grande b-rojo" data-act="pc-dir" data-v="-1">'+U.pctMenos+'</button>';
+  ajustar(); foco($('pcBot').firstChild);
+}
+function pctFin(v){
+  if(L.paso !== 1) return; L.paso = 2;
+  var real = L.x[1], e = S.turno, otro = 1 - e, cerca = Math.abs(L.n - real) <= 5, dir = (real > L.n && v === 1) || (real < L.n && v === -1), txt = '';
+  $('pcReal').style.left = real + '%'; $('pcReal').hidden = false;
+  if(cerca){ sumar(e,2); txt += t('pctCerca',{t:equipo(e)}) + ' '; }
+  if(dir){ sumar(otro,1); txt += t('pctDir',{t:equipo(otro)}) + ' '; }
+  if(!cerca && !dir) txt = U.pctNadie + ' ';
+  bip(cerca || dir ? 880 : 200, 0.3);
+  pasarTurno();
+  $('pcNota').textContent = U.pctFuente;
+  $('pcVale').textContent = t('pctReal',{n:real}) + ' · ' + txt;
+  $('pcBot').innerHTML = '<button class="grande b-oro" data-act="ir" data-j="porcentaje">'+t('sigue',{t:equipo(S.turno)})+'</button>'+volver();
+  ajustar(); foco($('pcBot').firstChild);
+}
+
 /* ---------- Películas en emojis ---------- */
 function pelisNueva(){
   L = {i: sacar(PELIS.length, usados('pelis')), listo:false}; guardar();
@@ -1185,6 +1241,9 @@ document.addEventListener('click', function(ev){
   else if(a==='s-sig') showSiguiente();
   else if(a==='j-gana') mejorFin(e);
   else if(a==='ve-resp') versoResp(b);
+  else if(a==='pc-adj') pctAjustar(+b.getAttribute('data-n'));
+  else if(a==='pc-listo') pctListo();
+  else if(a==='pc-dir') pctFin(+b.getAttribute('data-v'));
   else if(a==='b-start') bombaEmpezar();
   else if(a==='b-pasa') bombaPasa();
   else if(a==='ap-bet') apuestaPregunta(+b.getAttribute('data-n'));
