@@ -5,7 +5,7 @@ window.LANG_PACKS['pt-BR'] = {
   teams: ['Renas', 'Duendes'],
   ui: {
     sobre: 'Jogos em equipe para a família', titulo: 'Natal em jogo',
-    bajada: 'Duas equipes, um só controle. Coloquem uma criança em cada equipe e escolham um jogo. Os pontos somam sozinhos e dá para corrigir lá em cima com + e −.',
+    bajada: 'Duas equipes, um só controle. Escolham um jogo. Os pontos somam sozinhos e dá para corrigir lá em cima com + e −.',
     aviso: 'Com o controle da TV: aponte e aperte OK.', full: 'Tela cheia', menu: 'Voltar ao menu',
     verGan: 'Ver quem está ganhando', nueva: 'Começar nova partida', nuevaConf: 'Os pontos serão apagados. Toque de novo para confirmar',
     opciones: 'Opções', idioma: 'Idioma', tagExt: 'Com celulares',

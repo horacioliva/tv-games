@@ -42,7 +42,7 @@ window.LANG_PACKS['es-ES'] = function (base) {
   d.songs = ['Cumpleaños feliz','El patio de mi casa','La cucaracha','Los peces en el río','Campana sobre campana','Baby Shark','Despacito','Macarena','Aserejé','La bamba','Eres tú','Resistiré','Mediterráneo','La chica de ayer','Sufre mamón','Vivir así es morir de amor','Y viva España','Paquito el chocolatero','Un elefante se balanceaba','Susanita tiene un ratón','Noche de paz','Feliz Navidad','El tamborilero','Mi burrito sabanero','¡Suéltalo! (Frozen)','Hakuna Matata','We Will Rock You','Waka Waka','La marcha de Star Wars','La Pantera Rosa','Misión imposible','Los Simpson','Super Mario Bros','Harry Potter','Titanic','Bella ciao','Yellow Submarine','YMCA','Bohemian Rhapsody','Dancing Queen','Thriller','Eye of the Tiger','El himno de la Champions','La sintonía de Verano azul','Corazón partío','Entre dos aguas','Color esperanza','Sarandonga','La gallina Turuleta','Rocky'];
 
   var ui = JSON.parse(JSON.stringify(base.ui));
-  ui.bajada = 'Dos equipos, un solo mando. Poned un niño en cada equipo y elegid un juego. Los puntos se suman solos y se pueden corregir arriba con + y −.';
+  ui.bajada = 'Dos equipos, un solo mando. Elegid un juego. Los puntos se suman solos y se pueden corregir arriba con + y −.';
   ui.aviso = 'Con el mando de la tele: apunta y pulsa OK.';
   ui.menu = 'Volver al menú';
   ui.nuevaConf = 'Se borran los puntos. Pulsa otra vez para confirmar';

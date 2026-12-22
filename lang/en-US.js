@@ -5,7 +5,7 @@ window.LANG_PACKS['en-US'] = {
   teams: ['Reindeer', 'Elves'],
   ui: {
     sobre: 'Team games for the whole family', titulo: 'Christmas game night',
-    bajada: 'Two teams, one remote. Put a kid on each team and pick a game. Points add up automatically, and you can fix them at the top with + and −.',
+    bajada: 'Two teams, one remote. Pick a game. Points add up automatically, and you can fix them at the top with + and −.',
     aviso: 'With the TV remote: point and press OK.', full: 'Full screen', menu: 'Back to menu',
     verGan: 'See who is winning', nueva: 'Start a new game', nuevaConf: 'This clears the score. Press again to confirm',
     opciones: 'Options', idioma: 'Language', tagExt: 'Uses phones',
