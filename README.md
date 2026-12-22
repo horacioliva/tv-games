@@ -3,6 +3,8 @@
 Juegos familiares para jugar en la tele con un solo control. Dos equipos (Renos y Duendes) y marcador siempre visible.
 
 - `index.html`: la página completa, con el motor de los juegos y todo el contenido de la versión argentina.
+- `compartir.html`: la página que abre el celular al escanear el QR de la pantalla del ganador; arma la imagen del resultado para compartir.
+- `lib/qrcode.js`: generador de códigos QR (qrcode-generator 1.4.4, licencia MIT), copiado tal cual.
 - `lang/es-ES.js`, `lang/pt-BR.js`, `lang/en-US.js`: contenido de España, Brasil y Estados Unidos.
 
 No tiene dependencias ni paso de build. Para probarlo, serví la carpeta con cualquier servidor estático (por ejemplo `npx serve .`) y abrí `index.html`.

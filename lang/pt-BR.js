@@ -27,7 +27,7 @@ window.LANG_PACKS['pt-BR'] = {
     verdadero: 'Verdadeiro', falso: 'Falso', esV: 'É verdadeiro: ', esF: 'É falso: ', noEraCorto: 'Não era. ',
     quienLead: 'Quem desta família é mais capaz de…', contar: 'Contar 3, 2, 1', otra: 'Outra frase', senalen: 'Apontem!',
     preferLead: 'O que você prefere?', o: 'ou', preferNota: 'No três: mão para cima para a primeira, braços cruzados para a segunda.', voten: 'Votem!', otraPreg: 'Outra pergunta',
-    empate: 'Empate em {n}', empateNota: 'Mais uma rodada de imagem misteriosa para desempatar.', gana: 'Na frente: {t}', a: '{a} a {b}', seguir: 'Continuar jogando',
+    empate: 'Empate em {n}', empateNota: 'Mais uma rodada de imagem misteriosa para desempatar.', gana: 'Na frente: {t}', a: '{a} a {b}', qrNota: 'Escaneie com o celular para levar o resultado em uma imagem pronta para compartilhar.', seguir: 'Continuar jogando',
     g: {
       mimica: ['Mímica ao contrário', 'Um senta de costas para a TV. A equipe faz a mímica do que aparece. 60 segundos.'],
       tararea: ['Cantarole a música', 'Igual à mímica, mas a equipe cantarola a música sem dizer a letra.'],

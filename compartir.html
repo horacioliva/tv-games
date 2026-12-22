@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resultado de Nochebuena en juego</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap">
+<style>
+/* Página que se abre en el celular al escanear el QR de la tele. Lee el resultado del hash de la dirección
+   (#a=12&b=9&l=es-AR), dibuja una imagen lista para compartir y ofrece compartirla o guardarla. */
+:root{
+  --noche:#0e1b3a; --carta:#07102a; --papel:#eef2ff; --tinta-suave:rgba(238,242,255,.76);
+  --rojo:#ff7b6b; --verde:#7fe0b0; --oro:#ffd166; --trazo:rgba(238,242,255,.2);
+  --display:"Fredoka","Trebuchet MS",Verdana,sans-serif; --texto:"Nunito","Segoe UI",Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:var(--noche);color:var(--papel);font-family:var(--texto);font-weight:600;
+  display:flex;flex-direction:column;align-items:center;gap:1rem;padding:1.25rem 1rem 2rem}
+h1{font-family:var(--display);font-weight:600;font-size:1.5rem;color:var(--oro);text-align:center;text-wrap:balance}
+p{color:var(--tinta-suave);font-weight:400;text-align:center;max-width:26rem}
+#img{width:100%;max-width:24rem;height:auto;border-radius:1.25rem;border:1px solid var(--trazo);background:var(--carta)}
+.botones{display:flex;flex-direction:column;gap:0.75rem;width:100%;max-width:24rem}
+button,a.boton{font:inherit;font-family:var(--display);font-weight:600;font-size:1.15rem;cursor:pointer;text-align:center;text-decoration:none;
+  border:2px solid transparent;border-radius:999px;padding:0.9rem 1.25rem;background:var(--oro);color:var(--noche)}
+a.boton.suave,button.suave{background:transparent;color:var(--papel);border-color:var(--trazo)}
+button:focus-visible,a.boton:focus-visible{outline:3px solid var(--papel);outline-offset:2px}
+#aviso{min-height:1.4em;font-size:0.95rem}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<h1 id="titulo">Resultado de Nochebuena en juego</h1>
+<img id="img" alt="" width="1080" height="1350">
+<div class="botones">
+  <button id="btnCompartir" type="button">Compartir</button>
+  <a class="boton suave" id="btnGuardar" download="nochebuena-en-juego.png" href="#">Guardar la imagen</a>
+  <a class="boton suave" id="btnJugar" href="./">Jugar en tu tele</a>
+</div>
+<p id="aviso" aria-live="polite"></p>
+
+<script>
+var TEXTOS = {
+  'es-AR': {juego:'Nochebuena en juego', equipos:['Renos','Duendes'], gano:'¡Ganaron los {t}!', empate:'¡Empate!', a:'{a} a {b}', pie:'Jugá con tu familia en', titulo:'Resultado de Nochebuena en juego',
+            compartir:'Compartir', guardar:'Guardar la imagen', jugar:'Jugar en tu tele', texto:'Mirá cómo salió nuestra noche de juegos', listo:'Imagen guardada.', mantener:'Si no se guarda, mantené apretada la imagen y elegí guardar.', sinDatos:'Este enlace no trae un resultado. Escaneá el código desde la pantalla del ganador.'},
+  'es-ES': {juego:'Nochebuena en juego', equipos:['Renos','Duendes'], gano:'¡Ganaron los {t}!', empate:'¡Empate!', a:'{a} a {b}', pie:'Juega con tu familia en', titulo:'Resultado de Nochebuena en juego',
+            compartir:'Compartir', guardar:'Guardar la imagen', jugar:'Jugar en tu tele', texto:'Mira cómo ha quedado nuestra noche de juegos', listo:'Imagen guardada.', mantener:'Si no se guarda, mantén pulsada la imagen y elige guardar.', sinDatos:'Este enlace no trae un resultado. Escanea el código desde la pantalla del ganador.'},
+  'pt-BR': {juego:'Natal em jogo', equipos:['Renas','Duendes'], gano:'Vitória: {t}!', empate:'Empate!', a:'{a} a {b}', pie:'Jogue com a sua família em', titulo:'Resultado do Natal em jogo',
+            compartir:'Compartilhar', guardar:'Salvar a imagem', jugar:'Jogar na sua TV', texto:'Olha como foi a nossa noite de jogos', listo:'Imagem salva.', mantener:'Se não salvar, segure a imagem e escolha salvar.', sinDatos:'Este link não traz um resultado. Escaneie o código na tela do vencedor.'},
+  'en-US': {juego:'Christmas game night', equipos:['Reindeer','Elves'], gano:'{t} win!', empate:"It's a tie!", a:'{a} to {b}', pie:'Play with your family at', titulo:'Christmas game night result',
+            compartir:'Share', guardar:'Save the image', jugar:'Play on your TV', texto:'Here is how our game night went', listo:'Image saved.', mantener:'If it does not save, press and hold the image and choose save.', sinDatos:'This link has no result. Scan the code from the winner screen.'}
+};
+var EMOJI = ['🦌','🧝'], COLOR = ['#ff7b6b','#7fe0b0'];
+
+/* #a=12&b=9&l=es-AR. Los puntos se acotan para que una dirección armada a mano no rompa el dibujo. */
+function leer(){
+  var o = {}, partes = location.hash.replace(/^#/, '').split('&'), i, kv;
+  for(i=0;i<partes.length;i++){ kv = partes[i].split('='); if(kv.length===2) o[kv[0]] = decodeURIComponent(kv[1]); }
+  var a = parseInt(o.a, 10), b = parseInt(o.b, 10);
+  return {ok: !isNaN(a) && !isNaN(b), a: Math.max(0, Math.min(999, a||0)), b: Math.max(0, Math.min(999, b||0)), l: TEXTOS[o.l] ? o.l : 'es-AR'};
+}
+function fuego(c, x, y, r, color){
+  var i, n = 18, ang;
+  c.save(); c.strokeStyle = color; c.lineCap = 'round';
+  for(i=0;i<n;i++){
+    ang = Math.PI*2*i/n;
+    c.globalAlpha = 0.85; c.lineWidth = 5;
+    c.beginPath(); c.moveTo(x+Math.cos(ang)*r*0.35, y+Math.sin(ang)*r*0.35); c.lineTo(x+Math.cos(ang)*r, y+Math.sin(ang)*r); c.stroke();
+    c.globalAlpha = 0.5; c.beginPath(); c.arc(x+Math.cos(ang+0.17)*r*1.16, y+Math.sin(ang+0.17)*r*1.16, 4, 0, Math.PI*2); c.fillStyle = color; c.fill();
+  }
+  c.restore();
+}
+function centrado(c, txt, y, fuente, color, maxW){
+  c.font = fuente; c.fillStyle = color; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(txt, 540, y, maxW || 980);
+}
+function dibujar(d){
+  var T = TEXTOS[d.l], cv = document.createElement('canvas'), c, g, i;
+  cv.width = 1080; cv.height = 1350; c = cv.getContext('2d');
+  g = c.createLinearGradient(0, 0, 0, 1350); g.addColorStop(0, '#16285c'); g.addColorStop(1, '#07102a');
+  c.fillStyle = g; c.fillRect(0, 0, 1080, 1350);
+  for(i=0;i<70;i++){ /* estrellas en posiciones fijas, para que la imagen sea siempre la misma */
+    c.globalAlpha = 0.25 + ((i*37)%50)/100; c.fillStyle = '#ffffff';
+    c.beginPath(); c.arc((i*197)%1080, (i*311)%1350, 1.5 + (i%3), 0, Math.PI*2); c.fill();
+  }
+  c.globalAlpha = 1;
+  fuego(c, 170, 250, 120, '#ffd166'); fuego(c, 915, 330, 95, '#ff7b6b'); fuego(c, 880, 1080, 80, '#7fe0b0'); fuego(c, 190, 1010, 70, '#ff9f6b');
+
+  var D = '600 ', F = '"Fredoka","Trebuchet MS",Verdana,sans-serif', N = '"Nunito","Segoe UI",Arial,sans-serif';
+  centrado(c, T.juego, 150, D+'64px '+F, '#ffd166');
+  var empate = d.a === d.b, g2 = d.a > d.b ? 0 : 1;
+  centrado(c, empate ? '🤝' : '🏆', 400, '220px '+N, '#ffffff');
+  centrado(c, empate ? T.empate : T.gano.replace('{t}', T.equipos[g2]), 610, D+'92px '+F, '#eef2ff');
+
+  /* marcador: una tarjeta por equipo */
+  for(i=0;i<2;i++){
+    var x = i === 0 ? 100 : 560, w = 420, y = 720, h = 330, pts = i === 0 ? d.a : d.b;
+    c.fillStyle = 'rgba(7,16,42,.85)'; c.strokeStyle = (!empate && i === g2) ? '#ffd166' : 'rgba(238,242,255,.2)'; c.lineWidth = (!empate && i === g2) ? 8 : 3;
+    c.beginPath();
+    if(c.roundRect){ c.roundRect(x, y, w, h, 44); } else { c.rect(x, y, w, h); }
+    c.fill(); c.stroke();
+    c.font = '84px '+N; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#ffffff'; c.fillText(EMOJI[i], x+w/2, y+78);
+    c.font = D+'52px '+F; c.fillStyle = '#eef2ff'; c.fillText(T.equipos[i], x+w/2, y+160, w-40);
+    c.font = D+'120px '+F; c.fillStyle = COLOR[i]; c.fillText(String(pts), x+w/2, y+255, w-40);
+  }
+  centrado(c, T.pie, 1180, '600 40px '+N, 'rgba(238,242,255,.76)');
+  centrado(c, location.host || 'tv-games', 1250, D+'54px '+F, '#ffd166');
+  return cv;
+}
+
+var d = leer(), T = TEXTOS[d.l], lienzo = null;
+document.documentElement.lang = d.l;
+document.getElementById('titulo').textContent = T.titulo; document.title = T.titulo;
+document.getElementById('btnCompartir').textContent = T.compartir;
+document.getElementById('btnGuardar').textContent = T.guardar;
+document.getElementById('btnJugar').textContent = T.jugar;
+var aviso = document.getElementById('aviso'), img = document.getElementById('img');
+
+function pintar(){
+  lienzo = dibujar(d);
+  var url = lienzo.toDataURL('image/png');
+  img.src = url; img.alt = (d.a === d.b ? T.empate : T.gano.replace('{t}', T.equipos[d.a > d.b ? 0 : 1])) + ' ' + T.a.replace('{a}', Math.max(d.a, d.b)).replace('{b}', Math.min(d.a, d.b));
+  document.getElementById('btnGuardar').href = url;
+}
+if(!d.ok){ aviso.textContent = T.sinDatos; }
+pintar();
+/* las tipografías llegan después: se vuelve a dibujar con ellas */
+try{ if(document.fonts && document.fonts.ready) document.fonts.ready.then(pintar); }catch(e){}
+
+document.getElementById('btnGuardar').addEventListener('click', function(){ aviso.textContent = T.listo + ' ' + T.mantener; });
+document.getElementById('btnCompartir').addEventListener('click', function(){
+  if(!lienzo || !lienzo.toBlob){ aviso.textContent = T.mantener; return; }
+  lienzo.toBlob(function(blob){
+    var archivo = null, datos;
+    try{ archivo = new File([blob], 'nochebuena-en-juego.png', {type:'image/png'}); }catch(e){}
+    datos = {title: T.juego, text: T.texto};
+    if(archivo && navigator.canShare && navigator.canShare({files:[archivo]})){ datos.files = [archivo]; }
+    else { datos.url = location.origin + location.pathname.replace(/[^/]*$/, ''); }
+    if(navigator.share){
+      navigator.share(datos).catch(function(err){ if(err && err.name !== 'AbortError') aviso.textContent = T.mantener; });
+    } else {
+      aviso.textContent = T.mantener; /* navegador sin compartir nativo: queda guardar la imagen */
+    }
+  }, 'image/png');
+});
+</script>
+</body>
+</html>

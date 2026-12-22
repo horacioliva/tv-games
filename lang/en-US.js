@@ -27,7 +27,7 @@ window.LANG_PACKS['en-US'] = {
     verdadero: 'True', falso: 'False', esV: "It's true: ", esF: "It's false: ", noEraCorto: 'Not quite. ',
     quienLead: 'Who in this family is most likely to…', contar: 'Count 3, 2, 1', otra: 'Another one', senalen: 'Point!',
     preferLead: 'Would you rather…', o: 'or', preferNota: 'On three: hand up for the first one, arms crossed for the second.', voten: 'Vote!', otraPreg: 'Another question',
-    empate: 'Tied at {n}', empateNota: 'One more round of mystery picture to break the tie.', gana: 'In the lead: {t}', a: '{a} to {b}', seguir: 'Keep playing',
+    empate: 'Tied at {n}', empateNota: 'One more round of mystery picture to break the tie.', gana: 'In the lead: {t}', a: '{a} to {b}', qrNota: 'Scan with your phone to get the result as an image ready to share.', seguir: 'Keep playing',
     g: {
       mimica: ['Reverse charades', 'One player sits with their back to the TV. The team acts out what shows up. 60 seconds.'],
       tararea: ['Hum that tune', 'Like charades, but the team hums the song without saying the words.'],

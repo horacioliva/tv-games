@@ -51,6 +51,7 @@ window.LANG_PACKS['es-ES'] = function (base) {
   ui.n_cats = 'Sale una categoría. Decid todos los que podáis, de uno en uno y sin repetir. El otro equipo cuenta con el botón +1.';
   ui.got = '¡Acertó! +1';
   ui.tagExt = 'Con móviles';
+  ui.qrNota = 'Escanea con el móvil para llevarte el resultado en una imagen lista para compartir.';
   ui.g.caja = ['La caja', 'Hay algo dentro. Arriesgad qué es; si nadie acierta, sale una pista cada vez. Con menos pistas, más puntos.'];
   ui.notaDesc = 'Suena un segundo de una canción. El primero que pulsa en su móvil, responde. Se abre en otra página.';
   ui.vale = 'Ahora vale {n}. ¡Gritad la respuesta!';
