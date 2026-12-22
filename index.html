@@ -76,6 +76,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:1.2rem 1.6re
 .juego .tag{font-size:0.75rem;color:var(--tinta-suave);font-weight:500}
 .juego .tag::before{content:"";display:inline-block;width:0.55em;height:0.55em;border-radius:50%;background:var(--verde);margin-right:0.45em;vertical-align:0.05em}
 .juego.extra .tag::before{background:#a1a1a5}
+.vale.doble{color:var(--oro);font-family:var(--display);font-weight:600;font-size:1.8rem}
 .juego.destacado{border-color:var(--oro)}
 .juego.destacado .tit{color:var(--oro)}
 .juego.externa .tag::before{background:var(--rojo)}
@@ -115,6 +116,7 @@ canvas#lienzo{width:42vh;height:42vh;max-width:80vw;max-height:80vw;border-radiu
 .preg{font-family:var(--display);font-weight:600;font-size:2.5rem;max-width:56rem;line-height:1.12}
 .ops{display:grid;grid-template-columns:1fr 1fr;gap:1rem;width:100%;max-width:60rem}
 .ops button{font-size:1.6rem;padding:1.2rem 1.6rem;background:var(--carta);text-align:left;border-radius:1.6rem}
+.ops.una{grid-template-columns:1fr;max-width:66rem}
 .ops button.bien{background:#1f8a5c;border-color:var(--papel)} .ops button.mal{background:#c23b2e}
 .frase{font-family:var(--display);font-weight:600;font-size:3.6rem;line-height:1.12;max-width:54rem}
 .frase em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
@@ -402,6 +404,8 @@ if (PACKS['en-US']) LANGS['en-US'] = PACKS['en-US'];
   G.show = ['Modo show', 'El juego arma la noche: seis rondas elegidas al azar, una atrás de la otra, y al final el ganador.'];
   G.bomba = ['La bomba', 'Sale una consigna y la bomba tiene un reloj escondido. Respondan para pasarla: al que le explota, pierde.'];
   G.apuesta = ['La apuesta', 'Ven solo la categoría y apuestan de 1 a 5 puntos. Si aciertan los ganan; si no, los pierden.'];
+  G.mejor = ['La mejor respuesta', 'Sale una consigna disparatada. Uno de cada equipo contesta en voz alta y el resto vota la que más le gustó.'];
+  G.verso = ['¿Cuál es el verso?', 'Tres datos insólitos y uno es inventado. El equipo tiene que descubrir la mentira.'];
   G.estatuas = ['Estatuas', 'Cuando suena la música, todos bailan. Cuando se corta, quietos con la pose que sale.'];
   var X = AR.ui;
   X.numNota = 'Cada equipo dice un número. Gana el que queda más cerca.'; X.verResp = 'Mostrar la respuesta'; X.cerca = 'Más cerca: {t}';
@@ -416,6 +420,27 @@ if (PACKS['en-US']) LANGS['en-US'] = PACKS['en-US'];
   X.bombaNota = 'De a uno y sin repetir. Cada respuesta válida pasa la bomba al otro equipo. Si tardan o repiten, se la quedan.'; X.bombaStart = 'Encender la mecha'; X.bombaPasa = 'Respondieron: pasa la bomba';
   X.bombaTiene = 'La tienen: {t}'; X.bombaExplota = '¡Explotó! Les explotó a: {t}'; X.sigBomba = 'Otra bomba';
   X.apNota = 'Solo ven la categoría. ¿Cuántos puntos se juegan?'; X.apJuegan = 'Se juegan {n}'; X.apGana = '¡Correcto! +{n}: {t}'; X.apPierde = 'No era. −{n}: {t}';
+  X.mejorNota = 'Uno de cada equipo responde en voz alta. A la cuenta de tres, todos señalan la respuesta que más les gustó.'; X.mejorGano = 'Ganó la de: {t}'; X.sigMejor = 'Otra consigna';
+  X.versoNota = 'Dos son verdad y uno es verso. ¿Cuál es el inventado?'; X.versoBien = '¡Lo descubrieron! +1: {t}'; X.versoMal = 'Ese era verdad. El verso está marcado en rojo.'; X.versoEra = 'El verso: ';
+  X.showDoble = 'Ronda final: todo vale el doble';
+  AR.mejor = ['El peor regalo de Navidad para una abuela','Lo que nunca hay que decir en un asado','Un mal nombre para un perro','El superpoder más inútil','Lo peor que podés encontrar en la heladera','Una excusa para llegar tarde a la escuela','El peor gusto de helado','Un mal lugar para dormir la siesta','Lo que diría tu gato si pudiera hablar','El peor eslogan para una pizzería','Un invento que nadie necesita','Lo que hace Papá Noel el 26 de diciembre','El peor consejo para alguien que aprende a manejar','Un nombre para una banda de cuarteto de abuelos','Lo que nunca hay que llevar a la playa','La peor comida para un cumpleaños','Lo que pensaría un extraterrestre al ver un partido de fútbol','Un mal nombre para un equipo de fútbol','El peor trabajo para alguien con sueño','Algo que no querés escucharle decir al piloto del avión','La peor mascota para un departamento','Un título para la película de esta familia','Lo que dice el mate cuando nadie lo escucha','El peor momento para que suene el celular','Una regla nueva y ridícula para el truco','Lo que hace el Ratón Pérez con los dientes','Un mal nombre para un perfume','Lo peor que puede decir un mago antes del truco','El deporte olímpico que debería existir','Lo primero que harías si fueras presidente por un día'];
+  /* [verdad, verdad, verso, por qué es verso] */
+  AR.verso = [
+    ['Un pulpo tiene tres corazones','Las jirafas duermen muy pocas horas por día','Los camellos guardan agua en la joroba','la joroba guarda grasa, no agua.'],
+    ['La Torre Eiffel es un poco más alta en verano','En Venus, un día dura más que un año','Un rayo nunca cae dos veces en el mismo lugar','los rayos caen muchas veces en los mismos puntos altos.'],
+    ['Las bananas son levemente radiactivas','La miel no se echa a perder','Las zanahorias siempre fueron naranjas','las primeras eran violetas, blancas o amarillas.'],
+    ['El corazón de la ballena azul es del tamaño de un auto chico','Los koalas tienen huellas digitales parecidas a las nuestras','Los toros se enfurecen con el color rojo','reaccionan al movimiento de la capa, no al color.'],
+    ['Cleopatra vivió más cerca en el tiempo de la llegada a la Luna que de la construcción de la Gran Pirámide','Hubo dinosaurios en la Antártida','Napoleón era muy petiso','tenía una altura normal para su época.'],
+    ['Los flamencos son rosados por lo que comen','Las abejas pueden reconocer caras humanas','Los peces de colores tienen tres segundos de memoria','recuerdan cosas durante semanas y hasta meses.'],
+    ['El Sahara fue verde hace miles de años','La Antártida es el desierto más grande del mundo','En el desierto nunca hace frío','de noche la temperatura puede bajar de cero.'],
+    ['Los astronautas crecen unos centímetros en el espacio','Las huellas que quedaron en la Luna pueden durar millones de años','En el espacio se escuchan las explosiones','en el vacío el sonido no se propaga.'],
+    ['Los bebés nacen con más huesos que un adulto','El estómago renueva su recubrimiento cada pocos días','Usamos solo el diez por ciento del cerebro','lo usamos todo, aunque no todo al mismo tiempo.'],
+    ['El punto más bajo de América está en Santa Cruz','La 9 de Julio es una de las avenidas más anchas del mundo','El tango nació en Córdoba','nació a orillas del Río de la Plata.'],
+    ['El kétchup se vendió como remedio en el siglo XIX','Para la botánica, la banana es una baya y la frutilla no','El chocolate blanco se hace con cacao en polvo','lleva manteca de cacao, pero no cacao en polvo.'],
+    ['El primer mensaje de texto de la historia decía "Feliz Navidad"','El encendedor se inventó antes que los fósforos','Thomas Edison inventó el teléfono','el teléfono se le atribuye a Bell y a Meucci.'],
+    ['La costumbre del árbol de Navidad se popularizó desde Alemania','El reno Rodolfo nació en la publicidad de una tienda','Papá Noel se vistió de rojo desde el principio','en los dibujos antiguos aparecía de verde, azul o marrón.'],
+    ['Los delfines duermen con medio cerebro despierto','Las nutrias de mar se agarran de la mano para dormir','Los perros ven en blanco y negro','ven colores, sobre todo azules y amarillos.'],
+    ['Hay más estrellas en el universo que granos de arena en todas las playas','Un rayo es varias veces más caliente que la superficie del Sol','La Tierra es el planeta más grande del sistema solar','el más grande es Júpiter.']];
   X.estStart = 'Empezar'; X.estStop = 'Parar'; X.bailar = '¡A bailar!'; X.estatua = '¡Estatua!';
   AR.numero = [['¿Cuántas teclas tiene un piano?','88'],['¿Cuántos huesos tiene un adulto?','206'],['¿Cuántos minutos tiene un día?','1.440'],['¿Cuántas patas suman tres arañas y un pato?','26'],['¿Cuántas casillas tiene un tablero de ajedrez?','64'],['¿En qué año llegó el hombre a la Luna?','1969'],['¿Cuántos segundos tiene una hora?','3.600'],['¿Cuántos metros mide la Torre Eiffel?','330'],['¿Cuántas letras tiene el abecedario español?','27'],['¿Cuántas semanas tiene un año?','52'],['¿Cuántos kilómetros se corren en una maratón?','42'],['¿Cuánto suman todos los puntos de un dado?','21'],['¿Cuántos dedos suman, entre manos y pies, cinco personas?','100'],['¿Cuántos jugadores hay en la cancha cuando empieza un partido de fútbol?','22'],['¿Cuántos dientes tiene un adulto, contando las muelas de juicio?','32'],['¿Cuántos días tiene un año bisiesto?','366'],['¿Cuántos lados suman un hexágono y un octógono?','14'],['¿En qué año se hundió el Titanic?','1912'],
     ['¿Cuántos metros mide el Obelisco?','67,5'],['¿En qué año fue la Revolución de Mayo?','1810'],['¿Cuántos metros de altura tiene el Aconcagua?','6.961'],['¿Cuántos goles hizo Messi en el Mundial de Qatar?','7'],['¿Cuántas cartas se usan para jugar al truco?','40'],['¿En qué año se declaró la Independencia?','1816'],['¿Cuántos kilómetros tiene, más o menos, la Ruta 40?','5.200'],['¿A cuántos puntos se juega un truco largo?','30'],['¿En qué año nació Maradona?','1960'],['¿Cuántas provincias tiene Argentina?','23']];
@@ -487,7 +512,7 @@ if (PACKS['en-US']) LANGS['en-US'] = PACKS['en-US'];
 var ORDEN = ['es-AR', 'es-ES', 'pt-BR', 'en-US'].filter(function (k) { return !!LANGS[k]; });
 
 /* id, emoji, suma puntos */
-var JUEGOS = [['show','📺',1],['mimica','🙈',1],['tararea','🎵',1],['tabu','🤐',1],['imagen','🔍',1],['caja','📦',1],['pelis','🎬',1],['trivia','🧠',1],['vf','⚖️',1],['cats','⏱️',1],['bomba','💣',1],['apuesta','🎰',1],['numero','🎯',1],['memo','🃏',1],['refran','💬',1],['distinto','🧐',1],['orden','🔢',1],['estatuas','🗿',0],['quien','👉',0],['prefer','🤔',0]];
+var JUEGOS = [['show','📺',1],['mimica','🙈',1],['tararea','🎵',1],['tabu','🤐',1],['imagen','🔍',1],['caja','📦',1],['pelis','🎬',1],['trivia','🧠',1],['vf','⚖️',1],['cats','⏱️',1],['mejor','😂',1],['verso','🤥',1],['bomba','💣',1],['apuesta','🎰',1],['numero','🎯',1],['memo','🃏',1],['refran','💬',1],['distinto','🧐',1],['orden','🔢',1],['estatuas','🗿',0],['quien','👉',0],['prefer','🤔',0]];
 var SEGUNDOS = {mimica:60, tararea:60, tabu:60, cats:30};
 var MEMO = ['🎅','🎄','🎁','⛄','🦌','🔔','⭐','🕯️','🍪','🎈','🐶','🐱','🦁','🐸','🐧','🍕','🍦','⚽','🚀','🌈','🧉','🥟','🏆','🥐'];
 /* [dibujo, cómo se llama, el parecido, cómo se llama] para poder explicar la diferencia al final */
@@ -524,19 +549,20 @@ var JUGADAS = {mimica:2, tararea:2, tabu:2, cats:2, memo:1, bomba:3}; /* cuánta
 function parar(){ if(reloj){ clearInterval(reloj); reloj=null; } if(espera){ clearTimeout(espera); espera=null; } }
 function marcador(){
   $('p0').textContent = S.p[0]; $('p1').textContent = S.p[1];
-  var usaTurno = ['mimica','tararea','tabu','cats','trivia','vf','memo','refran','orden','bomba','apuesta'].indexOf(pantalla) >= 0;
+  var usaTurno = ['mimica','tararea','tabu','cats','trivia','vf','memo','refran','orden','bomba','apuesta','verso'].indexOf(pantalla) >= 0;
   var es = document.querySelectorAll('.equipo');
   for(var i=0;i<es.length;i++){
     es[i].className = 'equipo' + (usaTurno && i===S.turno ? ' turno' : '');
     es[i].querySelector('.nombre').textContent = EQ[i].e + ' ' + equipo(i);
   }
   $('turnoTxt').textContent = usaTurno ? t('juega', {t: equipo(S.turno)}) : '';
-  $('showTxt').textContent = SHOW ? t('showRonda', {i: SHOW.i + 1, n: SHOW.lista.length}) + (pantalla !== 'show' && U.g[SHOW.lista[SHOW.i]] ? ' · ' + U.g[SHOW.lista[SHOW.i]][0] : '') : '';
+  $('showTxt').textContent = SHOW ? t('showRonda', {i: SHOW.i + 1, n: SHOW.lista.length}) + (pantalla !== 'show' && U.g[SHOW.lista[SHOW.i]] ? ' · ' + U.g[SHOW.lista[SHOW.i]][0] : '') + (ultimaDelShow() ? ' · ×2' : '') : '';
   $('btnSig').hidden = !SHOW || pantalla === 'show'; if(SHOW){ $('btnSig').textContent = U.showSig; }
   $('btnInicio').textContent = SHOW ? U.showSalir : U.menu;
   guardar();
 }
-function sumar(e,n){ S.p[e] = Math.max(0, S.p[e]+n); marcador(); }
+function ultimaDelShow(){ return !!SHOW && SHOW.i === SHOW.lista.length - 1; }
+function sumar(e,n,manual){ if(!manual && n > 0 && ultimaDelShow()) n *= 2; /* ronda final: todo vale doble */ S.p[e] = Math.max(0, S.p[e]+n); marcador(); }
 function pasarTurno(){ S.turno = 1 - S.turno; marcador(); }
 
 /* elige un índice no usado; cuando se agotan, vuelve a empezar */
@@ -665,6 +691,8 @@ function ir(p){
   if(p==='caja') cajaNueva();
   if(p==='show') showRonda();
   if(p==='bomba') bombaNueva();
+  if(p==='mejor') mejorNueva();
+  if(p==='verso') versoNueva();
   if(p==='apuesta') apuestaNueva();
   if(p==='numero') numeroNueva();
   if(p==='memo') memoNueva();
@@ -926,7 +954,7 @@ function showArmar(){
 function emojiDe(id){ for(var i=0;i<JUEGOS.length;i++){ if(JUEGOS[i][0] === id) return JUEGOS[i][1]; } return ''; }
 function showRonda(){
   var id = SHOW.lista[SHOW.i];
-  mostrar('<p class="nota">'+t('showRonda',{i:SHOW.i+1, n:SHOW.lista.length})+'</p><div class="emoG">'+emojiDe(id)+'</div><h2>'+U.g[id][0]+'</h2><p class="nota">'+U.g[id][1]+'</p>'+
+  mostrar('<p class="nota">'+t('showRonda',{i:SHOW.i+1, n:SHOW.lista.length})+'</p>'+(ultimaDelShow() ? '<div class="vale doble">'+U.showDoble+'</div>' : '')+'<div class="emoG">'+emojiDe(id)+'</div><h2>'+U.g[id][0]+'</h2><p class="nota">'+U.g[id][1]+'</p>'+
     '<div class="fila"><button class="grande b-oro" data-act="s-jugar" data-foco>'+U.showJugar+'</button></div>');
 }
 function showSiguiente(){
@@ -991,6 +1019,46 @@ function apuestaResp(btn){
   $('tSig').innerHTML = '<span class="vale">'+t(ok?'apGana':'apPierde',{n:L.n, t:equipo(e)})+'</span>'+
     '<button class="grande b-oro" data-act="ir" data-j="apuesta">'+t('sigue',{t:equipo(S.turno)})+'</button>';
   ajustar(); foco($('tSig').lastChild);
+}
+
+/* ---------- La mejor respuesta: se contesta en voz alta y se vota señalando ---------- */
+function mejorNueva(){
+  parar();
+  L = {fin: U.senalen, listo:false}; guardar();
+  var c = D.mejor[sacar(D.mejor.length, usados('mejor'))];
+  mostrar('<p class="nota">'+U.mejorNota+'</p><div class="frase"><em>'+c+'</em></div><div class="cuenta" id="qCuenta" hidden></div><div class="vale" id="jVale"></div>'+
+    '<div class="fila" id="jBot"><button class="grande b-oro" data-act="q-cuenta" data-foco>'+U.contar+'</button>'+
+    '<button class="grande b-rojo" data-act="j-gana" data-e="0">'+EQ[0].e+' '+t('mejorGano',{t:equipo(0)})+'</button>'+
+    '<button class="grande b-verde" data-act="j-gana" data-e="1">'+EQ[1].e+' '+t('mejorGano',{t:equipo(1)})+'</button>'+
+    '<button class="grande b-suave" data-act="j-gana" data-e="2">'+U.empateBtn+'</button></div>');
+}
+function mejorFin(e){
+  if(L.listo) return; L.listo = true; parar();
+  if(e===2){ sumar(0,1); sumar(1,1); } else { sumar(e,1); }
+  bip(880,0.25);
+  $('qCuenta').hidden = true;
+  $('jVale').textContent = e===2 ? U.empateTxt : t('punto',{t:equipo(e), n: ultimaDelShow() ? 2 : 1});
+  $('jBot').innerHTML = '<button class="grande b-oro" data-act="ir" data-j="mejor">'+U.sigMejor+'</button>'+volver();
+  ajustar(); foco($('jBot').firstChild);
+}
+
+/* ---------- ¿Cuál es el verso?: tres datos, uno inventado ---------- */
+function versoNueva(){
+  var x = D.verso[sacar(D.verso.length, usados('verso'))], ops = mezclar(x.slice(0,3)), h, i;
+  L = {verso:x[2], por:x[3], hecho:false}; guardar();
+  h = '<p class="nota">'+EQ[S.turno].e+' '+t('responde',{t:equipo(S.turno)})+' · '+U.versoNota+'</p><div class="ops una">';
+  for(i=0;i<ops.length;i++){ h += '<button data-act="ve-resp"'+(i===0?' data-foco':'')+'>'+ops[i]+'</button>'; }
+  mostrar(h+'</div><div class="vale" id="veExp"></div><div class="fila" id="veBot"></div>');
+}
+function versoResp(btn){
+  if(L.hecho) return; L.hecho = true;
+  var ok = btn.textContent === L.verso, bs = escena.querySelectorAll('.ops button'), e = S.turno, i;
+  for(i=0;i<bs.length;i++){ if(bs[i].textContent===L.verso) bs[i].className='mal'; }
+  if(ok){ sumar(e,1); bip(880,0.25); } else { btn.className='bien'; bip(200,0.4); }
+  pasarTurno();
+  $('veExp').textContent = (ok ? t('versoBien',{t:equipo(e)}) : U.versoMal) + ' ' + U.versoEra + L.por;
+  $('veBot').innerHTML = '<button class="grande b-oro" data-act="ir" data-j="verso">'+t('sigue',{t:equipo(S.turno)})+'</button>'+volver();
+  ajustar(); foco($('veBot').firstChild);
 }
 
 /* ---------- Películas en emojis ---------- */
@@ -1115,14 +1183,16 @@ document.addEventListener('click', function(ev){
   else if(a==='inicio'){ SHOW = null; ir('inicio'); }
   else if(a==='s-jugar'){ SHOW.jugadas = 0; ir(SHOW.lista[SHOW.i]); }
   else if(a==='s-sig') showSiguiente();
+  else if(a==='j-gana') mejorFin(e);
+  else if(a==='ve-resp') versoResp(b);
   else if(a==='b-start') bombaEmpezar();
   else if(a==='b-pasa') bombaPasa();
   else if(a==='ap-bet') apuestaPregunta(+b.getAttribute('data-n'));
   else if(a==='ap-resp') apuestaResp(b);
   else if(a==='ganador') ir('ganador');
   else if(a==='idioma') idioma(b.getAttribute('data-l'));
-  else if(a==='mas') sumar(e,1);
-  else if(a==='menos') sumar(e,-1);
+  else if(a==='mas') sumar(e,1,true);
+  else if(a==='menos') sumar(e,-1,true);
   else if(a==='pantalla'){ try{ var d=document; if(d.fullscreenElement){ d.exitFullscreen(); } else { var p=d.documentElement.requestFullscreen(); if(p&&p.catch) p.catch(function(){}); } }catch(x){} }
   else if(a==='reiniciar'){
     if(!confirmar){ confirmar = 1; b.textContent = U.nuevaConf; }
