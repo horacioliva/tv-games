@@ -125,6 +125,14 @@ canvas#lienzo{width:42vh;height:42vh;max-width:80vw;max-height:80vw;border-radiu
 .frase{font-family:var(--display);font-weight:600;font-size:3.6rem;line-height:1.12;max-width:54rem}
 .frase em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .cuenta{font-family:var(--display);font-weight:600;font-size:16vh;line-height:1.1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.y-top{display:flex;justify-content:space-between;align-items:baseline;width:100%;font-family:var(--display);font-weight:600;font-size:1.8rem}
+.y-dist{color:var(--oro);font-variant-numeric:tabular-nums}
+.y-cv{display:block;width:100%;height:58vh;border-radius:1.4rem;background:var(--noche);border:0.14rem solid var(--trazo)}
+.y-ctl{align-items:center}
+.y-pjs{display:flex;flex-wrap:wrap;justify-content:center;gap:0.7rem}
+.y-pj{font-size:3rem;line-height:1;width:5.2rem;height:5.2rem;border-radius:1.3rem;background:var(--carta);border:0.2rem solid transparent;cursor:pointer}
+.y-pj.y-sel{border-color:var(--oro);background:var(--pino)}
+.y-aviso{color:var(--oro)}
 .sin-equipos .equipo,.sin-equipos #turnoTxt{display:none}
 .z-mesa{display:grid;grid-template-columns:minmax(0,1fr) 24rem;gap:1.4rem;width:100%;align-items:start;text-align:left}
 .z-filas{display:flex;flex-direction:column;gap:0.5rem;min-width:0}
@@ -444,6 +452,7 @@ if (PACKS['en-US']) LANGS['en-US'] = PACKS['en-US'];
   G.mejor = ['La mejor respuesta', 'Sale una consigna disparatada. Uno de cada equipo contesta en voz alta y el resto vota la que más le gustó.'];
   G.verso = ['¿Cuál es el verso?', 'Tres datos insólitos y uno es inventado. El equipo tiene que descubrir la mentira.'];
   G.porcentaje = ['¿Qué porcentaje?', 'Un equipo arriesga un porcentaje y el otro dice si el real es más o menos. Datos de Wikipedia.'];
+  G.grito = ['Gritá y saltá', 'Un personaje que camina con el ruido y salta con los gritos. Juega un equipo y después el otro: gana el que llega más lejos.'];
   G.siete = ['Siete y me planto', 'Cartas, cada uno por su cuenta. Dá vuelta de a una: si repetís un número perdés la ronda; si te plantás, asegurás.'];
   G.estatuas = ['Estatuas', 'Cuando suena la música, todos bailan. Cuando se corta, quietos con la pose que sale.'];
   var X = AR.ui;
@@ -566,7 +575,7 @@ if (PACKS['en-US']) LANGS['en-US'] = PACKS['en-US'];
 var ORDEN = ['es-AR', 'es-ES', 'pt-BR', 'en-US'].filter(function (k) { return !!LANGS[k]; });
 
 /* id, emoji, suma puntos */
-var JUEGOS = [['show','📺',1],['mimica','🙈',1],['tararea','🎵',1],['tabu','🤐',1],['imagen','🔍',1],['caja','📦',1],['pelis','🎬',1],['trivia','🧠',1],['vf','⚖️',1],['cats','⏱️',1],['mejor','😂',1],['verso','🤥',1],['porcentaje','📊',1],['bomba','💣',1],['apuesta','🎰',1],['siete','🎴',2],['numero','🎯',1],['memo','🃏',1],['refran','💬',1],['distinto','🧐',1],['orden','🔢',1],['estatuas','🗿',0],['quien','👉',0],['prefer','🤔',0]];
+var JUEGOS = [['show','📺',1],['mimica','🙈',1],['tararea','🎵',1],['tabu','🤐',1],['imagen','🔍',1],['caja','📦',1],['pelis','🎬',1],['trivia','🧠',1],['vf','⚖️',1],['cats','⏱️',1],['mejor','😂',1],['verso','🤥',1],['porcentaje','📊',1],['bomba','💣',1],['apuesta','🎰',1],['grito','🐥',2],['siete','🎴',2],['numero','🎯',1],['memo','🃏',1],['refran','💬',1],['distinto','🧐',1],['orden','🔢',1],['estatuas','🗿',0],['quien','👉',0],['prefer','🤔',0]];
 var SEGUNDOS = {mimica:60, tararea:60, tabu:60, cats:30};
 var MEMO = ['🎅','🎄','🎁','⛄','🦌','🔔','⭐','🕯️','🍪','🎈','🐶','🐱','🦁','🐸','🐧','🍕','🍦','⚽','🚀','🌈','🧉','🥟','🏆','🥐'];
 /* [dibujo, cómo se llama, el parecido, cómo se llama] para poder explicar la diferencia al final */
@@ -736,6 +745,7 @@ function ir(p){
     if(SHOW.jugadas > (JUGADAS[p] || 4)){ showSiguiente(); return; }
   }
   parar(); if(pantalla === 'siete' && p !== 'siete' && window.sieteCerrar) window.sieteCerrar();
+  if(pantalla === 'grito' && p !== 'grito' && window.gritoCerrar) window.gritoCerrar();
   pantalla = p;
   if(p !== 'inicio' && window.medir) window.medir('abrir_juego', {juego: p, idioma: S.lang});
   document.body.className = p === 'siete' ? 'sin-equipos' : '';
@@ -751,6 +761,7 @@ function ir(p){
   if(p==='mejor') mejorNueva();
   if(p==='verso') versoNueva();
   if(p==='siete' && window.sieteAbrir) window.sieteAbrir();
+  if(p==='grito' && window.gritoAbrir) window.gritoAbrir();
   if(p==='porcentaje') pctNueva();
   if(p==='apuesta') apuestaNueva();
   if(p==='numero') numeroNueva();
@@ -1283,6 +1294,7 @@ document.addEventListener('click', function(ev){
   else if(a==='pc-adj') pctAjustar(+b.getAttribute('data-n'));
   else if(a==='pc-listo') pctListo();
   else if(a==='pc-dir') pctFin(+b.getAttribute('data-v'));
+  else if(a.indexOf('y-')===0){ if(window.gritoClick) window.gritoClick(a, b); }
   else if(a.indexOf('z-')===0){ if(window.sieteClick) window.sieteClick(a, b); }
   else if(a==='b-start') bombaEmpezar();
   else if(a==='b-pasa') bombaPasa();
@@ -1328,5 +1340,6 @@ if(hot && hot.snapshot){ try{ hot.snapshot(function(){ return S; }); }catch(e){}
 if(hot && hot.ready){ hot.ready(arrancar); } else { arrancar(hot && hot.data || {}); }
 </script>
 <script src="siete.js"></script>
+<script src="grito.js"></script>
 </body>
 </html>
