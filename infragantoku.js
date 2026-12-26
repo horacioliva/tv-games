@@ -112,10 +112,10 @@
     n0 = i; L = NIV[i]; pos = []; for(var k=0;k<L.n;k++) pos.push(null);
     sel = 0; fase = 'jugar'; acusa = -1; fallaron = [false,false]; gano = -1;
     msg = 'Elegí una persona de la lista y tocá la casilla donde creés que estaba.';
-    pintar();
+    pintar(); try{ window.scrollTo(0, 0); }catch(e){}
   }
   function tablero(){
-    var n = L.n, lado = Math.round(270 / n) / 10, h = '', r, c, vistos = {}, k, o, q, st, cu = fase === 'fin' ? culpable() : -1, G = '0.22rem solid #eef2ff', F = '0.06rem solid rgba(238,242,255,0.25)';
+    var fs = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, n = L.n, lado = Math.floor(Math.min(27, window.innerWidth / fs - 3.8) * 10 / n) / 10, h = '', r, c, vistos = {}, k, o, q, st, cu = fase === 'fin' ? culpable() : -1, G = '0.22rem solid #eef2ff', F = '0.06rem solid rgba(238,242,255,0.25)';
     for(r=0;r<n;r++){ for(c=0;c<n;c++){
       k = +L.m[r].charAt(c); o = hayObjeto(L, r, c); q = quienEn(r, c);
       st = 'width:'+lado+'rem;height:'+lado+'rem;background:'+COLORES[k % COLORES.length]+';'+
@@ -152,11 +152,13 @@
       bot += '<button class="grande b-suave" data-act="ig-lista">Todos los niveles</button>';
     }
     mostrar('<div class="ig-top"><span class="ig-nn">Nivel '+(n0+1)+' · vale '+puntos()+'</span><span class="ig-he">🚨 '+esc(L.t)+' ¿Quién fue?</span></div>'+
-      '<div class="ig-mesa">'+tablero()+'<div class="ig-lado">'+cartas+'</div></div>'+
-      '<div class="ig-msg" aria-live="polite">'+esc(msg)+'</div><div class="fila">'+bot+'</div>');
+      '<p class="ig-regla">El culpable es <b>la única persona que estaba en '+esc(HAB[L.h[L.e]])+' 🚨</b>. Hay una persona por fila y por columna, nadie está sobre un objeto y todos dicen la verdad.</p>'+
+      '<div class="ig-msg" aria-live="polite">'+esc(msg)+'</div>'+
+      '<div class="ig-mesa">'+tablero()+'<div class="ig-lado">'+cartas+'</div></div><div class="fila ig-bot">'+bot+'</div>');
   }
   function terminar(equipoGanador){
     fase = 'fin'; acusa = -1; gano = equipoGanador; pos = L.s.map(function(p){ return [p[0], p[1]]; });
+    try{ window.scrollTo(0, 0); }catch(e){}
     var cu = culpable(), base = 'Fue ' + PER[L.p[cu]][2] + ': era la única persona en ' + HAB[L.h[L.e]] + '.';
     if(equipoGanador >= 0){ sumar(equipoGanador, puntos()); hechos[n0] = 1; guardar(); msg = '¡Infraganti! ' + base + ' ' + (puntos() === 1 ? 'Un punto' : puntos() + ' puntos') + ' para ' + equipo(equipoGanador) + '.'; bip(880, 0.4); }
     else { msg = base + ' Nadie suma.'; bip(200, 0.4); }
@@ -198,7 +200,7 @@
       }
       pintar();
     }
-    else if(a === 'ig-acusa'){ if(fase === 'jugar' && !fallaron[i]){ fase = 'acusa'; acusa = i; msg = equipo(i) + ': toquen en la lista a quien creen que fue.'; pintar(); } }
+    else if(a === 'ig-acusa'){ if(fase === 'jugar' && !fallaron[i]){ fase = 'acusa'; acusa = i; msg = equipo(i) + ': toquen en la lista a quien creen que fue.'; pintar(); var pl = document.querySelector('.ig-lado'); if(pl && window.innerWidth <= 900 && pl.scrollIntoView) pl.scrollIntoView(); } }
     else if(a === 'ig-cancelar'){ fase = 'jugar'; acusa = -1; msg = 'Sigan pensando.'; pintar(); }
     else if(a === 'ig-rendir'){ if(fase === 'jugar') terminar(-1); }
   };

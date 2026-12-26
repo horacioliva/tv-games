@@ -86,7 +86,8 @@ a.juego:hover,a.juego:focus{outline:none;border-color:var(--oro);box-shadow:0 0 
 .idiomas{display:flex;gap:0.5rem;flex-wrap:wrap}
 .idiomas button{font-size:0.9rem;padding:0.45rem 0.9rem;background:var(--pino);border-color:var(--trazo)}
 .idiomas button.activo{background:var(--oro);color:var(--noche)}
-@media (max-width:700px){.juegos{grid-template-columns:1fr 1fr}#barra{flex-wrap:wrap}}
+@media (max-width:700px),(max-height:500px){html,body{height:auto}body{min-height:100vh}main,#inicio,#juego{flex:none;min-height:0}#juego{justify-content:flex-start}#barra{flex-wrap:wrap}}
+@media (max-width:700px){.juegos{grid-template-columns:1fr}}
 </style>
 <main>
 <section id="inicio">
@@ -138,6 +139,7 @@ canvas#lienzo{width:42vh;height:42vh;max-width:80vw;max-height:80vw;border-radiu
 .ig-nm{font-size:0.66rem;font-weight:700;line-height:1.1;margin-top:0.1rem}
 .ig-c.ig-conlab{justify-content:flex-end;padding-bottom:0.2rem}
 .ig-c.ig-conlab .ig-e,.ig-c.ig-conlab .ig-o{font-size:1.6rem}
+.ig-c.ig-conlab .ig-nm{white-space:nowrap}
 .ig-c.ig-choque{box-shadow:inset 0 0 0 0.25rem #ff5a4a}
 .ig-c.ig-culp{box-shadow:inset 0 0 0 0.3rem var(--oro)}
 .ig-lado{display:flex;flex-direction:column;gap:0.4rem;flex:1;min-width:0;max-width:44rem}
@@ -150,7 +152,9 @@ canvas#lienzo{width:42vh;height:42vh;max-width:80vw;max-height:80vw;border-radiu
 .ig-pi{font-size:1rem;line-height:1.25}
 .ig-pi.ig-ok{color:var(--verde)}
 .ig-pi.ig-mal{color:var(--rojo)}
-.ig-msg{font-size:1.15rem;min-height:1.5em}
+.ig-msg{font-size:1.2rem;min-height:1.5em;font-weight:700}
+.ig-regla{width:100%;text-align:left;font-size:1rem;color:var(--tinta-suave)}
+.ig-regla b{color:var(--papel)}
 .ig-nivs{display:grid;grid-template-columns:repeat(10,4.4rem);gap:0.5rem;justify-content:center}
 .ig-nv{height:3.2rem;border-radius:0.9rem;background:var(--carta);color:var(--papel);border:0.14rem solid var(--trazo);font-family:var(--display);font-weight:600;font-size:1.15rem;cursor:pointer}
 .ig-nv.ig-hecho{background:var(--pino-claro);color:var(--verde)}
@@ -227,7 +231,7 @@ canvas#lienzo{width:42vh;height:42vh;max-width:80vw;max-height:80vw;border-radiu
 .opc{flex:1;display:flex;align-items:center;justify-content:center;background:var(--carta);border-radius:2rem;padding:1.6rem;font-family:var(--display);font-weight:600;font-size:2.3rem;line-height:1.12;border:0.2rem solid var(--rojo)}
 .opc + .o + .opc{border-color:var(--verde)}
 .duelo .o{align-self:center;font-family:var(--mono);text-transform:uppercase;color:var(--tinta-suave)}
-@media (max-width:900px){.ig-mesa{flex-direction:column;align-items:center}.ig-nivs{grid-template-columns:repeat(5,4.4rem)}.z-mesa{grid-template-columns:1fr}.z-nom{width:8rem}.z-est{width:auto}}
+@media (max-width:900px){.ig-top{flex-direction:column;gap:0.3rem}.ig-mesa{display:contents}.ig-tab{order:1}.ig-bot{order:2}.ig-lado{order:3;width:100%;flex:none}.ig-nivs{grid-template-columns:repeat(5,4.4rem)}.z-mesa{grid-template-columns:1fr}.z-nom{width:8rem}.z-est{width:auto}}
 @media (max-width:700px){.orden{grid-template-columns:1fr 1fr}.grilla{font-size:9vw}.cats,.ops{grid-template-columns:1fr}.palabra{font-size:3rem}.duelo{flex-direction:column}}
 </style>
 <section id="juego" hidden></section>
@@ -704,7 +708,7 @@ function ajustar(){
   var r = document.documentElement, c = pantalla==='inicio' ? inicio : escena;
   r.style.fontSize = '';
   $('hTit').style.minHeight = $('hBaj').style.minHeight = $('hJuegos').style.gridTemplateRows = '';
-  if(window.innerWidth <= 700) return; /* en celular vertical se desplaza */
+  if(window.innerWidth <= 700 || window.innerHeight <= 500) return; /* en celular la página se desplaza en vez de achicarse */
   var f = parseFloat(getComputedStyle(r).fontSize);
   if(pantalla!=='inicio'){ encoger(f, c); return; }
   /* En el menú se mide con todos los idiomas y se usa la escala del que menos entra,
